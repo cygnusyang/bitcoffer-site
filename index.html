@@ -214,6 +214,82 @@ svg.mock { flex: none; max-width: 640px; }
 .d-win__bar { display: flex; align-items: center; gap: var(--s-2); }
 .d-win__bar .sp { flex: 1; }
 .d-win__dots { display: none; }
+
+/* The feature and workflow rows drop their boxes: one hairline above each column, so three or four
+   items read as a single editorial row instead of three or four tiles. */
+#why .card, #how .card {
+  background: none; border: 0; border-top: 1px solid var(--line);
+  border-radius: 0; padding: var(--s-5) 0 0; gap: var(--s-3);
+}
+#why .card-icon, #how .card-icon { margin-bottom: var(--s-3); }
+
+/* 1024+: the hero reads left to right — words left, the vault right. Centred, it stacked a 1280-wide
+   window under a 676-wide column inside a 900px screen, and the framed shot was taller than the box
+   that held it: at 1440x900 the piece ran to 1081, 181px past the hero and 93px into the next
+   heading's band. The window hugs its shot now (a static piece), so nothing can spill. */
+@media (min-width: 1024px) {
+  .hero--aside > .wrap > .hero-text {
+    display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    align-items: center; column-gap: clamp(28px, 4vw, 72px);
+  }
+  .hero--aside .hero__c { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4);
+                          text-align: left; max-width: none; margin-inline: 0; }
+  main > :is(.hero, .section--hero).hero--aside { min-height: 0; }
+  .hero--aside h1 { max-width: none; font-size: clamp(44px, 4.6vw, 68px); }
+  .hero--aside .hero__lead { max-width: 46ch; }
+  .hero--aside .btn-row { justify-content: flex-start; }
+  .hero--aside .hero__window {
+    flex: none; min-height: 0; height: auto; margin-top: 0; overflow: visible;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .hero--aside .hero__window > .ly-piece {
+    position: static; transform: none; left: auto; top: auto; width: auto; margin: var(--s-5);
+  }
+}
+
+/* 1024+: evidence beside the argument, not under it. Each shot used to run the full 1280 wrap —
+   one image pixel per CSS pixel, half per device pixel on Retina. At 58% the same source is roughly
+   twice as dense, and the page stops reading as full-bleed screenshots between headlines. */
+@media (min-width: 1024px) {
+  .section--split .split__body {
+    display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    gap: clamp(28px, 3.4vw, 64px); align-items: center;
+  }
+  .section--split .split__text { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; }
+  .section--split .split__text > .grid { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--s-5); }
+  /* .card.span-4 / .span-3 still ask for four or three of twelve columns and would lay out implicit
+     tracks inside the one-column stack */
+  .section--split .split__text > .grid > .card, .section--split .split__text > .grid > .card--row { grid-column: auto; }
+  .section--split .split__shot { margin: 0; display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+  .section--split .split__shot .ui-shot { width: 100%; }
+  /* the four workflow steps go two up: stacked in a 42% column they ran past the shot */
+  #how .split__text > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); }
+  /* the licence block and the install pair get half each: the check table and the terminal mock both
+     need the width, and neither column is a paragraph */
+  #install .split__body { grid-template-columns: minmax(0, 50fr) minmax(0, 50fr); }
+  #install .split__text .mock { max-width: 100%; width: 100%; }
+}
+
+/* the licence block was two full-width rows with a 144px gap between them and the right half of both
+   rows empty: 1672px for a price card and four questions. Price left, questions right, one row. */
+@media (min-width: 1024px) {
+  #license > .wrap { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+                     column-gap: clamp(28px, 3.4vw, 64px); align-items: start; }
+  #license .group, #license .faq { min-width: 0; }
+  /* the three cards beside a 296px-tall shot stack to 600; 52/48 balances the two columns */
+  #why .split__body { grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); }
+}
+/* In a 590px column the three checks stack icon over title over text and run 660px against a 375px
+   shot, so the shot floats 142px below the first line. Icon beside the heading turns each card into
+   one row: three rows of about 100, which is the height the shot already has. */
+@media (min-width: 1024px) {
+  #why .split__text .card--row {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: var(--s-4); row-gap: var(--s-2); align-items: start;
+  }
+  #why .split__text .card--row > .card-icon { grid-column: 1; grid-row: 1; margin: 0; }
+  #why .split__text .card--row > :is(h3, p) { grid-column: 2; }
+}
 </style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="theme.js"></script>
@@ -239,7 +315,7 @@ svg.mock { flex: none; max-width: 640px; }
 </header>
 
 <main id="top">
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+  <section class="hero hero--centred hero--aside" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
         <p class="pill">Local-first security for people and agents</p>
@@ -260,17 +336,18 @@ svg.mock { flex: none; max-width: 640px; }
     </div></div>
   </section>
 
-  <section class="section" id="why" aria-labelledby="why-h">
+  <section class="section section--split" id="why" aria-labelledby="why-h">
     <div class="wrap">
       <div class="section-head"><h2 id="why-h">Bitcoffer makes "no cloud" a checkable claim. <span class="muted">You verify the shipped app, not the marketing.</span></h2>
       <p>Read the entitlements, list the linked frameworks, watch the open sockets while the app runs. App Sandbox holds the boundary; you confirm it holds.</p></div>
+      <div class="split__body"><div class="split__text">
       <a class="link" href="learn/verify-no-cloud.html">The four checks, and what each one cannot prove</a>
       <div class="grid">
         <article class="card card--row span-4"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3l9 4v7c0 5-4 9-9 11-5-2-9-6-9-11V7l9-4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 14l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Bitcoffer build checks</h3><p>Sandbox on, no server socket, no third-party network framework. The in-app self-certification page gives you the commands verbatim.</p></article>
         <article class="card card--row span-4"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h14M14 8l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 5v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Secrets for agents</h3><p>A local MCP server exposes four read-only tools. Secrets are injected into a child process environment and never returned to the model context.</p></article>
         <article class="card card--row span-4"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10h12M8 15h9M8 20h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Native macOS app</h3><p>Rust core, SwiftUI front end, Touch ID, menu-bar resident, global hotkey, English and Simplified Chinese.</p></article>
-        <div class="span-12"><img class="ui-shot" src="assets/vault-list-en.webp" alt="Bitcoffer vault showing categories, a short item list and the sidebar" width="1200" height="760" loading="lazy"></div>
-      </div>
+        
+      </div></div><figure class="split__shot"><img class="ui-shot" src="assets/vault-list-en.webp" alt="Bitcoffer vault showing categories, a short item list and the sidebar" width="1200" height="760" loading="lazy"></figure></div>
     </div>
   </section>
 
@@ -278,20 +355,20 @@ svg.mock { flex: none; max-width: 640px; }
     <div class="wrap"><h2 id="statement-h" class="mo-wh__text">A credential can reach a local process through a <strong>local tool</strong> without ever entering the model context.</h2></div>
   </section>
 
-  <section class="section" id="how" aria-labelledby="how-h">
+  <section class="section section--split" id="how" aria-labelledby="how-h">
     <div class="wrap">
       <div class="section-head"><h2 id="how-h">Bitcoffer workflow: import, open, use, leave.</h2><p>The vault stays local and the formats stay open.</p></div>
+      <div class="split__body"><div class="split__text">
       <div class="grid">
         <article class="card span-3"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 6h18v16H5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 11h10M9 16h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Vault import</h3><p>Bring in 1PUX, CSV or opvault, or start a fresh vault.</p></article>
         <article class="card span-3"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 8v7l5 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Vault open</h3><p>Touch ID or master password. Key material stays in the keychain and memory.</p></article>
         <article class="card span-3"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="14" cy="14" r="2.5" fill="currentColor"/></svg><h3>Credential use</h3><p>Menu bar, global hotkey, or the local MCP server for AI tools.</p></article>
         <article class="card span-3"><svg class="card-icon" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 14h14M14 8l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 5v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><h3>Vault export</h3><p>Export 1PUX-compatible or CSV, with encrypted backups that have a recovery path.</p></article>
-      </div>
-      <img class="ui-shot" src="assets/vault-detail-en.webp" alt="Bitcoffer credential detail pane with fields, version history and metadata" width="1440" height="760" loading="lazy">
+      </div></div><figure class="split__shot"><img class="ui-shot" src="assets/vault-detail-en.webp" alt="Bitcoffer credential detail pane with fields, version history and metadata" width="1440" height="760" loading="lazy"></figure></div>
     </div>
   </section>
 
-  <section class="section g2 pricing" id="license" aria-labelledby="license-h">
+  <section class="section pricing" id="license" aria-labelledby="license-h">
     <div class="wrap">
       <div class="group">
         <div class="section-head"><h2 id="license-h">Try Bitcoffer free for 30 days.</h2><p>Every feature is available during the trial. A licence keeps full access after it ends.</p></div>
@@ -317,17 +394,16 @@ svg.mock { flex: none; max-width: 640px; }
     </div>
   </section>
 
-  <section class="section" id="install" aria-labelledby="install-h">
+  <section class="section section--split" id="install" aria-labelledby="install-h">
     <div class="wrap">
       <div class="section-head"><h2 id="install-h">Install Bitcoffer with Homebrew.</h2><p>One command, or download the DMG from Releases. Builds are signed and notarized by Apple.</p></div>
-      <svg class="mock" viewBox="0 0 640 220" role="img" aria-label="Terminal example showing the Homebrew install command and its output">
+      <div class="split__body"><div class="split__text"><svg class="mock" viewBox="0 0 640 220" role="img" aria-label="Terminal example showing the Homebrew install command and its output">
         <rect x="1" y="1" width="638" height="218" rx="12" fill="#101d21" stroke="#224649" stroke-width="2"/>
         <circle cx="26" cy="24" r="5" fill="#c23b4b"/><circle cx="46" cy="24" r="5" fill="#e0b341"/><circle cx="66" cy="24" r="5" fill="#76cabc"/>
         <text x="28" y="84" font-family="JetBrains Mono, monospace" font-size="15" fill="#b0c7c5">$ brew install --cask cygnusyang/bitcoffer/bitcoffer</text>
         <text x="28" y="124" font-family="JetBrains Mono, monospace" font-size="14" fill="#76cabc">==&gt; Downloading Bitcoffer.dmg</text>
         <text x="28" y="164" font-family="JetBrains Mono, monospace" font-size="14" fill="#76cabc">==&gt; Installed Bitcoffer</text>
-      </svg>
-      <div class="grid"><div class="span-6 install-cmds"><code>brew install --cask cygnusyang/bitcoffer/bitcoffer</code></div><div class="span-6"><img class="ui-shot" src="assets/lock.webp" alt="Bitcoffer vault open screen with Touch ID option" width="3104" height="1836" loading="lazy"></div></div>
+      </svg><div class="install-cmds"><code>brew install --cask cygnusyang/bitcoffer/bitcoffer</code></div></div><figure class="split__shot"><img class="ui-shot" src="assets/lock.webp" alt="Bitcoffer vault open screen with Touch ID option" width="3104" height="1836" loading="lazy"></figure></div>
     </div>
   </section>
 </main>
