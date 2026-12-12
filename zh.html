@@ -136,6 +136,13 @@ footer.closing { height: auto; }
   main > :is(.hero, .section--hero) > .wrap { flex: 1 0 auto; height: auto; }
   .hero .hero-text { flex: 1 1 auto; min-height: 0; }
 }
+/* The hero is one screen only while it fits. At 1024x600 its content runs 167px past the fold, and
+   height:100svh spent that on the next block: the window's bottom sat 47px over the section heading,
+   measured at the heading's own midline with the shot as the hit test's topmost element. Under 700px of
+   viewport the hero goes back to a floor, not a ceiling. */
+@media (min-width: 640px) and (max-height: 700px) {
+  main > :is(.hero, .section--hero) { height: auto; min-height: 100svh; }
+}
 /* the hero hands the window exactly what the fold leaves (a 32svh floor pushed it 141px past the screen
    at 1280x600); 96px is the least that still reads as a window */
 @media (min-width: 1280px) { .hero--centred .hero__window { min-height: 96px; } }
@@ -159,6 +166,24 @@ svg.mock { flex: none; max-width: 640px; }
   .nav__actions > .nav__link, .nav__actions > .theme-toggle { display: none; }
   .wrap, .container { --gut: 12px; }
 }
+/* .ly-piece and .d-win are the same box -- the piece is the window body, not a wrapper around it.
+   The frame is a fixed window and the shot inside has to fill it: below 1024 the frame grows taller
+   than the shot's own ratio, so the box floated 94px (834x1112) / 29px (768x1024) above a band of
+   bare ground, and lost another 72px on the phone to a stale 168px max-height. Pin it top and
+   bottom, drop the cap, and let the shot crop from its top, where the app chrome is */
+@media (max-width: 1023px) {
+  .hero__window > .ly-piece { top: var(--s-6); bottom: var(--s-6); height: auto; max-height: none;
+                              display: flex; flex-direction: column; }
+  .hero__window > .ly-piece > .d-win__body { flex: 1 1 auto; min-height: 0; }
+  .hero__window > .ly-piece > .d-win__body img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+}
+/* the phone frame insets by --s-4, not --s-6 */
+@media (max-width: 639px) { .hero__window > .ly-piece { top: var(--s-4); bottom: var(--s-4); } }
+/* the title bar's two ends were two bare spans in a block, so they ran together as one word
+   ("Release 4.4 - plan checklocal .kaido"); it is one row with the spacer between them */
+.d-win__bar { display: flex; align-items: center; gap: var(--s-2); }
+.d-win__bar .sp { flex: 1; }
+.d-win__dots { display: none; }
 </style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="theme.js"></script>
