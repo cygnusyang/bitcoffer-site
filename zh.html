@@ -132,18 +132,14 @@ footer.closing { height: auto; }
    .hero-text was flex:0 1 auto, so the space under it never reached the window and a 96px floor
    became the real height — a 96px window over 242px of empty ground at 1440x900. */
 @media (min-width: 640px) {
-  main > :is(.hero, .section--hero) { height: 100svh; min-height: 0; display: flex; flex-direction: column; }
+  main > :is(.hero, .section--hero) { height: auto; min-height: 100svh; display: flex; flex-direction: column; }
   main > :is(.hero, .section--hero) > .wrap { flex: 1 0 auto; height: auto; }
   .hero .hero-text { flex: 1 1 auto; min-height: 0; }
 }
-/* The hero is one screen only while it fits. At 1024x600 its content runs 167px past the fold, and
-   height:100svh spent that on the next block: the window's bottom sat 47px over the section heading,
-   measured at the heading's own midline with the shot as the hit test's topmost element. Under 700px of
-   viewport the hero goes back to a floor, not a ceiling. */
-@media (min-width: 640px) and (max-height: 700px) {
-  main > :is(.hero, .section--hero) { height: auto; min-height: 100svh; }
-}
-/* the hero hands the window exactly what the fold leaves (a 32svh floor pushed it 141px past the screen
+/* The hero is at least one screen, never exactly one: it grows when its words need more room.
+   A hard 100svh also squeezed the section's own padding-bottom out of the box at 1024x768
+   (content 776 > 768) and put the window's bottom 47px over the next heading at 1024x600 —
+   that is what the old max-height:700px exception was for; the floor rule replaces it everywhere. *//* the hero hands the window exactly what the fold leaves (a 32svh floor pushed it 141px past the screen
    at 1280x600); 96px is the least that still reads as a window */
 @media (min-width: 1280px) { .hero--centred .hero__window { min-height: 96px; } }
 /* the hero window sits on the lit ground, so its title bar takes that ground's ink: in dark mode
