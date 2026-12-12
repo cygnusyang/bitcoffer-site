@@ -82,6 +82,9 @@
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.04em;
 }
+/* CJK: the Latin -0.035em tracking and 1.02 leading squeeze the glyphs together; 汉字 needs its own air. */
+html[lang|="zh"] { --display-tracking: 0; --display-tracking-xl: -0.01em; }
+html[lang|="zh"] :is(.hero h1, .hero h2, h2.section-h) { line-height: 1.16; }
 /* Two real grounds: light keeps the shipped look (the sage wash, not pure white — the old light
    block sat 1.08:1 from the dark one, so the toggle changed nothing); dark inverts the page
    palette and the action, so white button labels become ink on the pale teal. */
@@ -147,7 +150,7 @@ svg.mock { flex: none; max-width: 640px; }
   .hero h1 { font-size: clamp(32px, 10vw, 40px); }
   .hero__lead { font-size: 15px; line-height: 1.5; }
   .hero .btn-row { gap: var(--s-2); }
-  .hero .t-small { font-size: 12px; margin-top: var(--s-2); }
+  .hero .t-small { font-size: 13px; margin-top: var(--s-2); }  /* 12px sat under the 13px floor */
   .hero__window { max-height: 140px; overflow: clip; }
   .hero__window .d-win { max-height: 140px; }
   #license .faq details { padding-top: var(--s-2); }
