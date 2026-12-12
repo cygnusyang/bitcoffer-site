@@ -136,6 +136,9 @@ footer.closing { height: auto; }
 /* the hero hands the window exactly what the fold leaves (a 32svh floor pushed it 141px past the screen
    at 1280x600); 96px is the least that still reads as a window */
 @media (min-width: 1280px) { .hero--centred .hero__window { min-height: 96px; } }
+/* the hero window sits on the lit ground, so its title bar takes that ground's ink: in dark mode
+   the page ink turns pale and the bar label falls to 1.47:1 on the cream frame */
+.hero__window { color: var(--ground-ink, #2a2622); }
 /* a mock in a flex column keeps its ratio instead of being squeezed by the row's height */
 svg.mock { flex: none; max-width: 640px; }
 #license .license > p { max-width: 62ch; }
