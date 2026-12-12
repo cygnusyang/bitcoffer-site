@@ -104,6 +104,27 @@ html[data-theme="light"] {
 footer.closing { height: auto; }
   footer.closing > .wrap { height: auto; grid-template-rows: auto auto; align-content: space-between; }
   .close__word { line-height: 1.15; }
+/* A short screen never lays one block over the next: each section keeps its screen count as a minimum and
+   grows when its words need more room — the system's own 640–1279 rule, applied at 1280+ too. Measured
+   before the change: why +265px at 1440x620, license +192, install +49. */
+@media (min-width: 1280px) {
+  main > :is(section, .section), footer.closing {
+    height: auto; min-height: calc(var(--h, 1) * 100svh);
+    display: flex; flex-direction: column;
+  }
+  main > :is(section, .section) > :is(.wrap, .container), footer.closing > .wrap { flex: 1 0 auto; height: auto; }
+}
+/* the hero follows the same rule below 1280, where the system keeps its own fixed first screen */
+@media (max-width: 1279px) {
+  main > :is(.hero, .section--hero) { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  main > :is(.hero, .section--hero) > .wrap { flex: 1 0 auto; height: auto; }
+}
+/* the hero hands the window exactly what the fold leaves (a 32svh floor pushed it 141px past the screen
+   at 1280x600); 96px is the least that still reads as a window */
+@media (min-width: 1280px) { .hero--centred .hero__window { min-height: 96px; } }
+/* a mock in a flex column keeps its ratio instead of being squeezed by the row's height */
+svg.mock { flex: none; max-width: 640px; }
+#license .license > p { max-width: 62ch; }
 @media (max-width: 639px) {
   .hero .pill { margin-bottom: var(--s-2); }
   .hero h1 { font-size: clamp(32px, 10vw, 40px); }
