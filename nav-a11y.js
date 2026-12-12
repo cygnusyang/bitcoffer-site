@@ -42,7 +42,7 @@
   document.addEventListener('keydown', function (e) {
     if (!nav.classList.contains('is-open') || e.key !== 'Tab') { return; }
     var ring = focusables();
-    ring.push(toggle);
+    if (ring.indexOf(toggle) === -1) { ring.push(toggle); }   // the toggle is already in the list when visible
     var at = ring.indexOf(document.activeElement);
     if (at === -1) { e.preventDefault(); ring[0].focus(); return; }
     if (e.shiftKey && at === 0) { e.preventDefault(); ring[ring.length - 1].focus(); }
