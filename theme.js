@@ -5,6 +5,9 @@
 
    ?theme=light | dark  — force and remember
    ?theme=auto          — forget the manual choice, follow the clock again
+
+   Both modes are named: <html data-theme="light|dark">. The pages carry a real
+   palette for each, so the toggle changes the ground, not just an attribute.
 */
 (function () {
   var root = document.documentElement;
@@ -43,9 +46,11 @@
   if (forced === LIGHT || forced === DARK) save(forced);
   else if (forced === 'auto' || forced === 'time') forget();
 
+  // The attribute names the mode, always. Dropping it for dark is what made the
+  // toggle a no-op: the page kept its light token block either way.
   function apply(mode) {
-    if (mode === LIGHT) root.setAttribute('data-theme', LIGHT);
-    else root.removeAttribute('data-theme');
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = mode;          // native scrollbars, form controls, caret
   }
 
   apply(resolve());
@@ -57,16 +62,19 @@
   function sync(btn) {
     var isLight = root.getAttribute('data-theme') === LIGHT;
     btn.innerHTML = isLight ? ICON_MOON : ICON_SUN;          // 亮色时显示「切回暗色」的月亮
+    // 名字说「它是什么」，aria-pressed 说「现在开没开」——两者分工，不再互相打架。
     // 按页面语言输出，避免英文页读屏念中文
-    var zh = (document.documentElement.lang || '').toLowerCase().indexOf('zh') === 0;
-    var label = zh
-      ? (isLight ? '切换到暗色' : '切换到亮色')
-      : (isLight ? 'Switch to dark theme' : 'Switch to light theme');
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('title', label);
-    btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+    var zh = (root.lang || '').toLowerCase().indexOf('zh') === 0;
+    btn.setAttribute('aria-label', zh ? '深色主题' : 'Dark theme');
+    btn.setAttribute('title', zh ? (isLight ? '切换到深色主题' : '切换到浅色主题')
+                                 : (isLight ? 'Switch to dark theme' : 'Switch to light theme'));
+    btn.setAttribute('aria-pressed', isLight ? 'false' : 'true');
+
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isLight ? '#ffffff' : '#14161c');
+    if (meta) {
+      var bg = getComputedStyle(root).getPropertyValue('--p-bg').trim();
+      if (bg) meta.setAttribute('content', bg);
+    }
   }
 
   function init() {
@@ -94,7 +102,7 @@
       var saved = readSaved();
       if (saved === LIGHT || saved === DARK) return;
       var mode = byClock();
-      if ((root.getAttribute('data-theme') === LIGHT) !== (mode === LIGHT)) {
+      if (root.getAttribute('data-theme') !== mode) {
         apply(mode);
         sync(btn);
       }

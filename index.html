@@ -82,9 +82,20 @@
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.04em;
 }
+/* Two real grounds: light keeps the shipped look (the sage wash, not pure white — the old light
+   block sat 1.08:1 from the dark one, so the toggle changed nothing); dark inverts the page
+   palette and the action, so white button labels become ink on the pale teal. */
 html[data-theme="light"] {
-  --p-bg: #ffffff; --p-surface: #ffffff; --p-ink: #101d21; --p-muted: #35504f; --p-accent: #224649; --p-action: #224649;
-  --p-inv-bg: #101d21;
+  --p-bg: #f1f6f5; --p-surface: #ffffff; --p-ink: #101d21; --p-muted: #35504f;
+  --p-accent: #224649; --p-accent-ink: #ffffff; --p-action: #224649; --p-action-ink: #ffffff;
+  --p-inv-bg: #101d21; --p-inv-surface: #224649; --p-inv-ink: #f1f6f5; --p-inv-muted: #b0c7c5;
+  --p-inv-accent: #76cabc; --p-inv-accent-ink: #101d21; --p-inv-action: #76cabc; --p-inv-action-ink: #101d21;
+}
+html[data-theme="dark"] {
+  --p-bg: #101d21; --p-surface: #1a2b2e; --p-ink: #f1f6f5; --p-muted: #b0c7c5;
+  --p-accent: #76cabc; --p-accent-ink: #101d21; --p-action: #76cabc; --p-action-ink: #101d21;
+  --p-inv-bg: #f1f6f5; --p-inv-surface: #ffffff; --p-inv-ink: #101d21; --p-inv-muted: #35504f;
+  --p-inv-accent: #224649; --p-inv-accent-ink: #ffffff; --p-inv-action: #224649; --p-inv-action-ink: #ffffff;
 }
 .ui-shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 .card-icon { width: 28px; height: 28px; margin-bottom: var(--s-4); color: var(--accent); }
@@ -114,10 +125,13 @@ footer.closing { height: auto; }
   }
   main > :is(section, .section) > :is(.wrap, .container), footer.closing > .wrap { flex: 1 0 auto; height: auto; }
 }
-/* the hero follows the same rule below 1280, where the system keeps its own fixed first screen */
-@media (max-width: 1279px) {
-  main > :is(.hero, .section--hero) { height: auto; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+/* The hero stays exactly one screen at every width, and the window takes what the fold leaves:
+   .hero-text was flex:0 1 auto, so the space under it never reached the window and a 96px floor
+   became the real height — a 96px window over 242px of empty ground at 1440x900. */
+@media (min-width: 640px) {
+  main > :is(.hero, .section--hero) { height: 100svh; min-height: 0; display: flex; flex-direction: column; }
   main > :is(.hero, .section--hero) > .wrap { flex: 1 0 auto; height: auto; }
+  .hero .hero-text { flex: 1 1 auto; min-height: 0; }
 }
 /* the hero hands the window exactly what the fold leaves (a 32svh floor pushed it 141px past the screen
    at 1280x600); 96px is the least that still reads as a window */
@@ -156,7 +170,7 @@ svg.mock { flex: none; max-width: 640px; }
     </nav>
     <div class="nav__actions">
       <a class="nav__link" href="zh" lang="zh-Hans">简体中文</a>
-      <button type="button" class="nav__link theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Switch to light theme">◐</button>
+      <button type="button" class="nav__link theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Dark theme">◐</button>
       <a class="btn btn--primary" href="https://github.com/cygnusyang/bitcoffer-releases/releases/latest" data-track="download_click" data-track-page="nav">Download for macOS</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -280,4 +294,5 @@ svg.mock { flex: none; max-width: 640px; }
 <script type="module" src="assets/taste/system.js"></script>
 <script type="module" src="assets/taste/motion/motion.js"></script>
 <script src="analytics.js" defer></script>
+<script src="nav-a11y.js" defer></script>
 </body></html>
