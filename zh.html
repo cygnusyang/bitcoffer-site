@@ -156,6 +156,12 @@ svg.mock { flex: none; max-width: 640px; }
   .hero .t-small { font-size: 13px; margin-top: var(--s-2); }  /* 12px sat under the 13px floor */
   #license .faq details { padding-top: var(--s-2); }
 }
+/* the title bar's two ends wrap at 320 and take the frame 25px taller with them; on a 320 screen the
+   bar keeps one line and the longer end loses its tail instead */
+@media (max-width: 359px) {
+  .d-win__bar > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-win__bar > .sp { flex: 1 1 0; }
+}
 @media (max-width: 359px) {
   .nav__actions > .nav__link, .nav__actions > .theme-toggle { display: none; }
   .wrap, .container { --gut: 12px; }
