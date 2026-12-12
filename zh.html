@@ -154,8 +154,6 @@ svg.mock { flex: none; max-width: 640px; }
   .hero__lead { font-size: 15px; line-height: 1.5; }
   .hero .btn-row { gap: var(--s-2); }
   .hero .t-small { font-size: 13px; margin-top: var(--s-2); }  /* 12px sat under the 13px floor */
-  .hero__window { max-height: 140px; overflow: clip; }
-  .hero__window .d-win { max-height: 140px; }
   #license .faq details { padding-top: var(--s-2); }
 }
 @media (max-width: 359px) {
@@ -182,6 +180,16 @@ svg.mock { flex: none; max-width: 640px; }
   .hero--centred .hero__window { flex: 0 0 auto; min-height: 0; }
   .hero--centred .hero__window > .ly-piece { position: static; transform: none; left: auto; top: auto;
     width: auto; height: auto; max-height: none; margin: var(--s-6); display: block; }
+  .hero__window > .ly-piece > .d-win__body img { width: 100%; height: auto; object-fit: fill; }
+}
+/* the phone frame follows the shot too, and this is what removes the last horizontal crop: below a
+   406px viewport the frame is taller than the shot's ratio, so cover starts eating columns. Letting
+   the frame follow the shot costs nothing -- the window gets shorter, because the old 140px cap was
+   dead: min-height:240px beat it, so the window was always 235 tall with a band of ground under the shot. */
+@media (max-width: 639px) {
+  .hero--centred .hero__window { flex: 0 0 auto; min-height: 0; max-height: none; }
+  .hero--centred .hero__window > .ly-piece { position: static; transform: none; left: auto; top: auto;
+    width: auto; height: auto; max-height: none; margin: var(--s-4); display: block; }
   .hero__window > .ly-piece > .d-win__body img { width: 100%; height: auto; object-fit: fill; }
 }
 /* the phone frame insets by --s-4, not --s-6 */
