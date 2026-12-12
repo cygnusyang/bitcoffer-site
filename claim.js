@@ -129,8 +129,8 @@
         `Machine fingerprint: ${address}\nPaddle email: ${(emailField?.value || "").trim()}\n`,
       );
       status.innerHTML = zh
-        ? `连不上授权服务（网络受限）。请把指纹发到 <a href="mailto:ruohuyang@163.com?subject=${subject}&body=${body}">ruohuyang@163.com</a>，我们手工签发。`
-        : `Could not reach the licence service (network restriction). Email your fingerprint to <a href="mailto:ruohuyang@163.com?subject=${subject}&body=${body}">ruohuyang@163.com</a> and we will issue it by hand.`;
+        ? `连不上授权服务（网络受限）。请把指纹发到 <a href="mailto:support@cygnusyang.top?subject=${subject}&body=${body}">support@cygnusyang.top</a>，我们手工签发。`
+        : `Could not reach the licence service (network restriction). Email your fingerprint to <a href="mailto:support@cygnusyang.top?subject=${subject}&body=${body}">support@cygnusyang.top</a> and we will issue it by hand.`;
       status.style.color = "#c0392b";
     } finally {
       claimButton.disabled = false;
