@@ -290,6 +290,16 @@ svg.mock { flex: none; max-width: 640px; }
   #why .split__text .card--row > .card-icon { grid-column: 1; grid-row: 1; margin: 0; }
   #why .split__text .card--row > :is(h3, p) { grid-column: 2; }
 }
+/* The lock window is nine tenths empty ground around a 120px dialog. At half the wrap the dialog's
+   type lands at about 4px, so the shot was 365px of nothing you could read. Cropping to the dialog
+   keeps one asset and makes it the subject: the box keeps the window's own ground colour, so the
+   crop reads as a close-up rather than a cut. */
+#install .shot-crop {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; aspect-ratio: 16 / 11; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: #101d21;
+}
+#install .shot-crop > img { width: 210%; max-width: none; height: auto; flex: none; }
 </style>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="theme.js"></script>
@@ -403,7 +413,7 @@ svg.mock { flex: none; max-width: 640px; }
         <text x="28" y="84" font-family="JetBrains Mono, monospace" font-size="15" fill="#b0c7c5">$ brew install --cask cygnusyang/bitcoffer/bitcoffer</text>
         <text x="28" y="124" font-family="JetBrains Mono, monospace" font-size="14" fill="#76cabc">==&gt; Downloading Bitcoffer.dmg</text>
         <text x="28" y="164" font-family="JetBrains Mono, monospace" font-size="14" fill="#76cabc">==&gt; Installed Bitcoffer</text>
-      </svg><div class="install-cmds"><code>brew install --cask cygnusyang/bitcoffer/bitcoffer</code></div></div><figure class="split__shot"><img class="ui-shot" src="assets/lock.webp" alt="Bitcoffer vault open screen with Touch ID option" width="3104" height="1836" loading="lazy"></figure></div>
+      </svg><div class="install-cmds"><code>brew install --cask cygnusyang/bitcoffer/bitcoffer</code></div></div><figure class="split__shot"><div class="shot-crop"><img src="assets/lock.webp" alt="Bitcoffer vault open screen with Touch ID option" width="3104" height="1836" loading="lazy"></div></figure></div>
     </div>
   </section>
 </main>
