@@ -24,7 +24,7 @@
   const M = zh
     ? {
         fallback:
-          '结账打不开。请写信到 <a href="mailto:ruohuyang@163.com?subject=Bitcoffer%20licence%20fulfilment">ruohuyang@163.com</a>，我们改用发票方式收款。',
+          '结账打不开。请写信到 <a href="mailto:support@cygnusyang.top?subject=Bitcoffer%20licence%20fulfilment">support@cygnusyang.top</a>，我们改用发票方式收款。',
         missing:
           '请先填入机器指纹：打开 Bitcoffer → 设置 → 许可 → 机器指纹，点「复制」后粘到这里。还没装的话<a href="https://github.com/cygnusyang/bitcoffer-releases/releases/latest">先下载安装</a>——指纹只存在于你要运行它的那台 Mac 上。',
         malformed:
@@ -37,7 +37,7 @@
       }
     : {
         fallback:
-          'Checkout could not open. Email <a href="mailto:ruohuyang@163.com?subject=Bitcoffer%20licence%20fulfilment">ruohuyang@163.com</a> and we will send an invoice instead.',
+          'Checkout could not open. Email <a href="mailto:support@cygnusyang.top?subject=Bitcoffer%20licence%20fulfilment">support@cygnusyang.top</a> and we will send an invoice instead.',
         missing:
           'Add your machine fingerprint first: open Bitcoffer → Settings → Licence → Machine fingerprint, press Copy, paste it here. Not installed yet? <a href="https://github.com/cygnusyang/bitcoffer-releases/releases/latest">Download and open the app</a> — the fingerprint only exists on the Mac you will run it on.',
         malformed:
