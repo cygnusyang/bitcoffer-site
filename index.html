@@ -173,11 +173,12 @@ svg.mock { flex: none; max-width: 640px; }
   .hero__window > .ly-piece > .d-win__body { flex: 1 1 auto; min-height: 0; }
   .hero__window > .ly-piece > .d-win__body img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 }
-/* 769-1023 is the only range where the frame is taller than the shot's own ratio, and filling it with
-   cover throws away 7-13% of the width per side. Here the frame follows the shot instead: same area on
-   screen, but the cut lands on rows, under a mask that already fades the bottom 18%. Below 769 the
-   shot nearly fits already (0-2.4% per side), so it keeps filling the frame. */
-@media (min-width: 768px) and (max-width: 1023px) {
+/* Narrow *and* tall is the only case where the frame ends up taller than the shot's own ratio, and
+   filling it with cover throws away 6-10% of the width per side. There the frame follows the shot
+   instead: same area on screen, but the cut lands on rows, under a mask that already fades the
+   bottom 18%. The height term keeps this honest: without it, 960-1023 x 768 got a 574px window on a
+   768-tall screen and a 1.5-screen hero. Those are wide enough that cover only trims rows. */
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 1000px) {
   .hero--centred .hero__window { flex: 0 0 auto; min-height: 0; }
   .hero--centred .hero__window > .ly-piece { position: static; transform: none; left: auto; top: auto;
     width: auto; height: auto; max-height: none; margin: var(--s-6); display: block; }
