@@ -10,6 +10,7 @@ This repository is the **single source of truth** for the site. Static HTML, no 
 | --- | --- |
 | `index.html` | English landing page (x-default) |
 | `zh.html` | Simplified Chinese landing page |
+| `terms.html` / `terms-zh.html` | Terms of sale for direct-download licences, English and Chinese. Paddle is Merchant of Record |
 | `privacy.html` / `privacy-zh.html` | Privacy policy, English and Chinese. The macOS app links here, and App Store Connect lists `https://bitcoffer.cygnusyang.top/privacy` |
 | `checkout.html` / `checkout-zh.html` | Paddle checkout launcher. Carries the machine fingerprint (field or `#fp=` from the app) as Paddle `custom_data` so the licence is issued on payment |
 | `claim.html` / `claim-zh.html` | Claim page: exchange a machine fingerprint for the device-bound serial, and re-send a lost licence by email |
