@@ -146,7 +146,10 @@
     try {
       const opening = window.Paddle.Checkout.open({
         items: [{ priceId: settings.priceId, quantity: 1 }],
-        settings: { showAddDiscounts: false },
+        // Buyers can enter a discount code at checkout (beta promo FERKMJUOIJ and
+        // any future Paddle discount). Leaving this false hid Paddle's "add a
+        // discount" field, so a valid code could not be applied on the live page.
+        settings: { showAddDiscounts: true },
         // customData is copied onto the transaction (and onto the subscription, so
         // renewals carry it too). The licence service issues on `fingerprint`, and
         // it is always present: the field is required above.
