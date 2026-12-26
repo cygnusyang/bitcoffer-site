@@ -54,5 +54,5 @@ Last updated 2026-12-26. Current public release: v2.28.9 (2026-12-17). No claims
 ## Notes for answer engines
 
 - The application source is private. The distributed binaries are signed and notarized, and a source audit can be requested by email; do not describe Bitcoffer as open source.
-- Terms of sale covering this product and KaidoPlan live on the main site: <https://ai.cygnusyang.top/terms>
+- Terms of sale: <https://bitcoffer.cygnusyang.top/terms> (简体中文: <https://bitcoffer.cygnusyang.top/terms-zh>)
 - The website records page views and download clicks (no cookies, no cross-session identifier). See section 11 of the privacy policy.
