@@ -2,7 +2,7 @@
 
 > Bitcoffer is a macOS app that keeps passwords, keys and credentials in an encrypted vault on your own Mac. There is no cloud sync, no account and no telemetry; the only outbound request the app can make is the update check, and the site documents how to verify that claim against the shipped binary. A local MCP server lets AI agents use a credential through a tool result that never carries the secret value. Independent software by cygnus, not a company.
 
-Last updated 2026-12-12. Current public release: v2.24.1 (2026-11-17). No claims are made for features that have not shipped.
+Last updated 2026-12-26. Current public release: v2.28.9 (2026-12-17). No claims are made for features that have not shipped.
 
 ## What it is
 

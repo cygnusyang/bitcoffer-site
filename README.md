@@ -21,7 +21,7 @@ This repository is the **single source of truth** for the site. Static HTML, no 
 | `learn/local-first-password-manager.html` | What local-first costs — sync, backups, device loss — and when a cloud manager is the better answer |
 | `learn/mcp-secrets-without-exposing.html` | How a secret reaches a child process without entering the model context, and where that guarantee stops |
 | `site.css`, `learn.css`, `theme.js`, `analytics.js` | Self-hosted assets. No asset is loaded from another domain |
-| `robots.txt`, `sitemap.xml`, `llms.txt` | Crawler and answer-engine entry points |
+| `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` | Crawler and answer-engine entry points. `llms-full.txt` is `llms.txt` plus the plain text of every page listed in `sitemap.xml` |
 | `404.html` | Not-found page |
 | `assets/og-card.png` | 1200×630 social card, referenced by `og:image` |
 | `tools/og-card.html` | Source of the social card; re-render with `tools/render-og-card.sh` |

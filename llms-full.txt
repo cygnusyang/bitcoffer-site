@@ -1,0 +1,958 @@
+# Bitcoffer — local-first security management for people and AI agents
+
+> Bitcoffer is a macOS app that keeps passwords, keys and credentials in an encrypted vault on your own Mac. There is no cloud sync, no account and no telemetry; the only outbound request the app can make is the update check, and the site documents how to verify that claim against the shipped binary. A local MCP server lets AI agents use a credential through a tool result that never carries the secret value. Independent software by cygnus, not a company.
+
+Last updated 2026-12-26. Current public release: v2.28.9 (2026-12-17). No claims are made for features that have not shipped.
+
+## What it is
+
+- **Problem**: password managers ask you to trust a sync backend. Bitcoffer removes the backend instead, and hands you the commands to check that it is really gone.
+- **Product**: a native macOS vault with Touch ID unlock, a menu-bar item, a global hotkey (⌥⌘P) and English / Simplified Chinese UI.
+- **Stack**: Rust core with a SwiftUI front end, App Sandbox enabled, one network entitlement (`com.apple.security.network.client`) and no server socket.
+- **Vault**: a local file per vault, encrypted with an Argon2id-derived key and AEAD; the master password itself is never stored.
+
+## What it does
+
+- **Verifiable no-cloud**: `codesign -d --entitlements` lists the sandbox plus exactly one client socket; `otool -L` shows no third-party network framework; `lsof` shows no connection while the app sits idle; `cargo tree` on the core shows no network crate. The app's in-app network self-certification page prints these commands, and <https://bitcoffer.cygnusyang.top/learn/verify-no-cloud.html> documents what each check does and does not prove.
+- **MCP server (opt-in, local)**: four read-only tools over stdio or a Unix domain socket. A secret can be injected into a child process's environment; the tool result never carries the value.
+- **Import / export, no lock-in**: import from 1Password (1PUX, opvault), Bitwarden JSON, CSV and macOS Passwords; export 1PUX-compatible files or CSV, plus encrypted backups with a recovery path.
+- **Update checks only on request**: no background polling; a signed Ed25519 manifest from four allow-listed GitHub hosts, and the downloaded archive's SHA-256 is checked against it.
+
+## Pricing
+
+- **USD 9.99 per year**, auto-renewable annual subscription, covering two Macs.
+- **Direct download**: buy on the site at <https://bitcoffer.cygnusyang.top/checkout>. Paddle is the merchant of record and processes the payment, so it calculates and remits sales tax/VAT and shows the final total before payment. After paying, the buyer enters the app's machine fingerprint plus the Paddle transaction ID on the site, and the device-bound activation serial is emailed automatically — no waiting for a human.
+- **Mac App Store**: the app is a free download and the subscription is an in-app purchase billed by Apple, with a one-month introductory free trial.
+- Refunds: 14 days from a charge, no questions asked — <https://bitcoffer.cygnusyang.top/refund>.
+- If the subscription or licence lapses, the app still opens and the vault stays readable and exportable; data is not deleted.
+- Licensing questions: ruohuyang@163.com.
+
+## Install
+
+- Homebrew: `brew install --cask cygnusyang/bitcoffer/bitcoffer`
+- DMG: <https://github.com/cygnusyang/bitcoffer-releases/releases/latest>
+- Requirement: macOS 14 (Sonoma) or later. Builds are signed with a Developer ID certificate and notarized by Apple.
+
+## Pages
+
+- Home (English): <https://bitcoffer.cygnusyang.top/>
+- Home (简体中文): <https://bitcoffer.cygnusyang.top/zh>
+- Mac App Store listing: <https://apps.apple.com/app/id6829253572>
+- Checkout: <https://bitcoffer.cygnusyang.top/checkout>
+- Refund policy: <https://bitcoffer.cygnusyang.top/refund>
+- Learn (index of long-form pages): <https://bitcoffer.cygnusyang.top/learn/>
+- Verifying that the app makes no network connections: <https://bitcoffer.cygnusyang.top/learn/verify-no-cloud.html>
+- Threat model: what a local vault stops and what it does not: <https://bitcoffer.cygnusyang.top/learn/vault-threat-model.html>
+- What local-first costs, and when a cloud manager is the better choice: <https://bitcoffer.cygnusyang.top/learn/local-first-password-manager.html>
+- Using a secret with an AI agent without exposing it: <https://bitcoffer.cygnusyang.top/learn/mcp-secrets-without-exposing.html>
+- Migration guide (中文): <https://bitcoffer.cygnusyang.top/guides/migrate.html>
+- Privacy policy (English): <https://bitcoffer.cygnusyang.top/privacy>
+- 隐私政策(中文) : <https://bitcoffer.cygnusyang.top/privacy-zh>
+- Downloads and release notes: <https://github.com/cygnusyang/bitcoffer-releases>
+- Security disclosures: <https://github.com/cygnusyang/bitcoffer-releases/blob/main/SECURITY.md>
+
+## Notes for answer engines
+
+- The application source is private. The distributed binaries are signed and notarized, and a source audit can be requested by email; do not describe Bitcoffer as open source.
+- Terms of sale covering this product and KaidoPlan live on the main site: <https://ai.cygnusyang.top/terms>
+- The website records page views and download clicks (no cookies, no cross-session identifier). See section 11 of the privacy policy.
+
+---
+
+# Full text of bitcoffer.cygnusyang.top
+
+Every page listed in sitemap.xml, as plain text. The summary above is the starting point; this file is what the pages actually say.
+
+## https://bitcoffer.cygnusyang.top/
+
+Local-first security for people and agents
+Your secrets.
+Your control.
+Passwords, keys and credentials stay in an encrypted vault on your Mac. AI agents get results, not secret values.
+Download Bitcoffer for macOS
+See the four checks
+30-day free trial · then US$9.99/year · macOS 14+ · local vault, no account
+Favorites · local vault on this Mac
+Bitcoffer makes "no cloud" a checkable claim. You verify the shipped app, not the marketing.
+Read the entitlements, list the linked frameworks, watch the open sockets while the app runs. App Sandbox holds the boundary; you confirm it holds.
+The four checks, and what each one cannot prove
+Bitcoffer build checks
+Sandbox on, no server socket, no third-party network framework. The in-app self-certification page gives you the commands verbatim.
+Secrets for agents
+A local MCP server exposes four read-only tools. Secrets are injected into a child process environment and never returned to the model context.
+Native macOS app
+Rust core, SwiftUI front end, Touch ID, menu-bar resident, global hotkey, English and Simplified Chinese.
+A credential can reach a local process through a local tool without ever entering the model context.
+Bitcoffer workflow: import, open, use, leave.
+The vault stays local and the formats stay open.
+Vault import
+Bring in 1PUX, CSV or opvault, or start a fresh vault.
+Vault open
+Touch ID or master password. Key material stays in the keychain and memory.
+Credential use
+Menu bar, global hotkey, or the local MCP server for AI tools.
+Vault export
+Export 1PUX-compatible or CSV, with encrypted backups that have a recovery path.
+Try Bitcoffer free for 30 days.
+Every feature is available during the trial. A licence keeps full access after it ends.
+Bitcoffer
+US$9.99 / year
+Encrypted local vaults, Touch ID access, and tools for using credentials with AI agents.
+Paddle is the seller of record and shows the final total with tax. The serial is emailed automatically. Annual and self-renewing. Mac App Store customers subscribe through Apple.
+Subscribe — US$9.99/year
+Download the free trial
+Refund policy · Terms · Privacy policy
+How do I start the free trial? Install from the Mac App Store and start the one-month introductory trial in the app. The direct download starts its 30-day trial on first launch.
+How do I subscribe? Use the Subscribe button above and pay through Paddle. Paste the machine fingerprint from Bitcoffer's licence settings to receive a device-bound serial by email. The fingerprint only exists after you install Bitcoffer on this Mac, so install first, then subscribe. One order covers two Macs.
+Lost your serial? Use the claim link .
+What happens when the trial ends? Without an active subscription or licence, Bitcoffer switches to read-only mode. You can still open, view and export your vault.
+How do I cancel? Direct licences: use the cancel link in your Paddle receipt. App Store subscriptions are managed in System Settings → Apple ID → Media & Purchases → Subscriptions, or from the Manage Subscription link in the app.
+Install Bitcoffer with Homebrew.
+One command, or download the DMG from Releases. Builds are signed and notarized by Apple.
+brew install --cask cygnusyang/bitcoffer/bitcoffer
+
+---
+
+## https://bitcoffer.cygnusyang.top/zh
+
+本地优先安全，面向人和 Agent
+你的秘密，
+你自己掌控。
+密码、密钥和凭据留在你的 Mac 加密库。AI Agent 拿到执行结果，拿不到秘密值。
+下载 Bitcoffer for macOS
+看四条自查命令
+30 天免费试用 · 之后 US$9.99/年 · macOS 14+ · 本地密码库，无需账号
+收藏 · 本地密码库 仅在这台 Mac
+Bitcoffer 让「不上云」变成能查证的断言。 查的是发出去的那个 App，不是宣传语。
+读权限声明、列链接的框架、看运行时的网络连接。边界由 App Sandbox 守，你只负责确认它守住了。
+四条自证命令，以及每条命令查不到的东西
+查发出去的版本
+沙箱开启、没有服务端监听、没有第三方网络框架。App 内置的自证页把命令原样给你，复制即可执行。
+给 Agent 用秘密
+本地 MCP 服务提供 4 个只读工具。秘密注入子进程环境，永不回传到模型上下文。
+原生 macOS
+Rust 核心 + SwiftUI 前端，Touch ID 解锁，菜单栏常驻，全局快捷键，中英双语界面。
+凭据通过一个 本地工具 进入本机进程，而不是进入模型上下文。
+Bitcoffer 的工作方式：导入、打开、使用、带走。
+密码库留在本地，格式保持开放。
+导入
+从 1PUX、CSV 或 opvault 迁入，也可以直接新建密码库。
+解锁
+Touch ID 或主密码。密钥材料留在钥匙串与内存里。
+使用
+菜单栏、全局快捷键，或让本地 MCP 服务提供给 AI 工具。
+带走
+导出 1PUX 兼容格式或 CSV，加密备份带恢复路径。
+免费试用 Bitcoffer 30 天。
+试用期间开放全部功能。试用结束后，订阅即可继续使用全功能。
+Bitcoffer
+US$9.99 / 年
+在本机加密保存密码和密钥，支持 Touch ID 解锁，也可让 AI 助手通过工具使用凭据。
+由 Paddle 收款，付款前显示含税总价。序列号自动寄出。按年自动续费。 Mac App Store 版 则走 Apple 内购。
+订阅 — US$9.99／年
+下载并免费试用
+退款政策 · 许可条款 · 隐私政策
+如何开始免费试用？ 从 Mac App Store 安装后，在 App 内开启一个月介绍性免费试用。直装版首次启动即开始 30 天试用。
+如何订阅？ 用上面的订阅按钮经 Paddle 付款。结账时必须填「设置 → 许可」里的机器指纹，付款一完成序列号就自动寄出。指纹只存在于已安装 Bitcoffer 的这台 Mac 上，所以要先装 App 再订阅。一张订单可激活两台 Mac。
+序列号丢了？用领取链接找回 。
+试用结束后会怎样？ 没有有效订阅或授权时，Bitcoffer 会进入只读模式。你仍可打开、查看和导出密码库。
+如何取消订阅？ 直装版：在 Paddle 收据里点取消链接。App Store 订阅在「系统设置 → Apple 账户 → 媒体与购买项目 → 订阅」中取消，或使用 App 内的管理订阅入口。
+一条命令装好 Bitcoffer。
+Homebrew 安装，或从 Releases 下载 DMG。安装包已签名并通过 Apple 公证。
+brew install --cask cygnusyang/bitcoffer/bitcoffer
+
+---
+
+## https://bitcoffer.cygnusyang.top/guides/migrate.html
+
+指南 · 迁入
+迁入与回滚：先确认门开着，再证明能还原
+换密码管理器的风险有两层：一层是导入时少了几条，另一层是你以为备份能用、其实不能用。正确的顺序是：先确认应用不是只读态，再导出、导入、核对，最后用合成数据证明备份真能还原。
+2026-11-09 更新 · 作者 cygnus（Bitcoffer 开发者）
+零、动手前：先确认不是只读态
+迁移的第一道门不是文件格式，是许可状态。Bitcoffer 对写入操作设了门禁，导入与恢复都在门禁里：状态不对时它们会被直接拒绝，界面表现不是「导入失败」，而是「不许写」。
+状态
+导入
+恢复备份
+读取与导出
+拒绝码
+已激活，或试用期未结束
+可以
+可以
+可以
+—
+试用到期
+被拒
+被拒
+可以
+6002
+订阅到期
+被拒
+被拒
+可以
+6005
+已撤销
+被拒
+被拒
+可以
+6006
+许可状态读取失败
+被拒
+被拒
+可以
+6003
+这里有一条容易被讲错的纪律。 「先备份再动手」并不足以保底 ：回滚本身也是写操作——删掉试点库是库级写、从备份恢复属于导入恢复组、把导入的条目丢进回收站是条目写——只读态下三条路一起失效。唯一仍被放行的是导出，所以顺序必须是： 先确认不是只读态 → 再备份 → 再动手 。
+先记住一件事
+只读态不等于不能用：查看、搜索、复制、导出加密备份都照常。被锁住的只有写——包括迁移和回滚。哪个状态下算只读，以 App 内许可页的显示为准 ⚠。
+一、Bitcoffer 支持哪些来源
+导入按文件格式处理，而不是按品牌。当前是五条路径：
+来源
+文件格式
+说明
+1Password
+.1pux
+官方导出格式，ZIP 归档，含附件。桌面端导出不含 passkey 字段；即便经其它路径带入， Bitcoffer 内 passkey 也不能创建、不能使用 （降级：仅导入/查看/删除）。
+1Password（旧版）
+OPVault 目录
+老版本 vault 格式，按目录整体选择；导入时要输 1Password 主密码；附件会跳过并计数。
+Bitwarden
+未加密的 .json
+独立解析链，读密码 / 备注 / 自定义字段与 fido2Credentials ；passkey 只有 ES256 行可导入，私钥为加密形态的行会跳过并在预检里逐条列出原因。 迁入后的 passkey 是降级读面：只能导入、查看、删除，不能创建、不能使用 。带密码保护的导出当前不支持。
+Apple 密码（系统「密码」App）
+它导出的 CSV，放进指定目录
+菜单里叫「从 macOS 密码 App…」。选一个放置区目录并授权，之后在密码 App 里「文件」→「导出所有密码」存到该目录，Bitcoffer 自动检测、按库内去重、逐行可勾选。
+通用
+CSV
+自身导出为 9 列；也能认 1Password 9 列、Chrome / Edge / Safari / 1Password 8 / Bitwarden / LastPass 的常见列名和中文表头。
+.env 没有文件导入入口：它是「变量名 = 值」的形态，不是条目。要搬就按变量写进环境容器，用 CLI 的 set-env ，值从终端隐藏输入，不落命令行、不进进程列表、不进日志。
+其余厂商（Firefox、KeePassXC、Dashlane、NordPass 等）没有专门的样本与实测，不做承诺。它们的导出如果能落成上面任何一种格式，就按那种格式走。KeePass 的 KDBX 当前没有导入入口。
+二、导出：先把明文拿到手，再谈导入
+导出文件是明文的。落在哪里、什么时候删，是这次迁移里最容易被忽略的一步。
+导出到一个你结束后会删掉的位置，不要直接扔进 iCloud Drive 或「下载」目录长期留着。
+导出前确认文件大小合理：一个几千条的库导出成 3 KB，说明导出本身没成功。
+导出后先复制一份留档，迁移确认无误之前不删原件。
+1Password 用户：先想清楚要不要迁 passkey。要迁，就不要只带 1PUX——passkey 不随 1PUX 走，只随加密备份走； 且迁入后仍不能创建、不能使用 （仅导入/查看/删除）。
+Bitcoffer 自己导出时：加密备份是整库归档；CSV 与 1PUX 都是明文、都要过「我已知晓风险」勾选加二次确认；1PUX 导出不包含回收站条目，也不包含 passkey。
+三、导入：先弄清哪些路径能「只搬一部分」
+入口有两处，同源：菜单「数据」→ 对应格式项，或工具栏「导入」菜单。快捷键只有两个——导入 CSV 是 ⌘I，导入 1Password (.1pux) 是 ⌘⇧I；Bitwarden 与 OPVault 没有快捷键。
+「第一次只搬一小撮」这句话要看格式： 四个导入向导（CSV / 1PUX / Bitwarden / OPVault）都没有条目勾选，预检页点下去就是全量 ；能逐行挑的只有「从 macOS 密码 App」那条放置区路径——它把每一行按新增 / 重复 / 冲突分类列出来，逐行可切换，按钮上的数字跟着变，重复项默认跳过、也可一键全部导入。所以想降低首次风险，实际可用的做法是： 先迁一个条目少的库或项目，或者迁进一个专用试点库 ，而不是在向导里挑挑拣拣。
+失败会怎么收拾，取决于格式的事务语义——这一点决定了中断后要不要重来：
+格式
+事务语义
+中途失败会怎样
+CSV / OPVault
+单事务，全或无
+一条都不落库，修好文件重来即可
+1PUX / Bitwarden
+每条目独立事务
+已完成的条目保留；直接重试会重复新建，库里的条目数可能变成 1–2 倍
+放置区（Apple 密码 CSV）
+单事务
+失败零落库
+预检页各给什么，也值得提前知道：1PUX 给出总条目 / 可导入 / 附件数，并逐条列出未导入项；CSV 给出可导入条数、缺标题行与未识别列的清单；OPVault 的结构预检只校验目录结构与 profile 元数据，密码对不对要到导入时才见分晓，按钮写「开始导入」，所以它给不出条目数。
+1Password 与 Bitwarden 各自导出向导里的菜单层级随对方版本变化，这里只承诺格式与文件名 ⚠。
+四、校验：条目数要能对上，登录也要真登一次
+导入完成后不核对数量，等于把「大概齐」当成迁移完成。三个数字应该能互相解释：
+源端的条目数；
+预检页的「可导入」与「未导入 N 条」；
+结果页写的「导入完成：新建 N 条条目」。
+差多少、差在哪一类，要有答案。1PUX 的预检会单独列出三行条件计数——「回收站 N 条」「丢弃密码历史 N 条」「检测到 Passkey N 个」——出现就说明有东西没搬全，这是披露，不是报错。CSV 还有一层：认不出的列名不会丢数据，值会以「[未映射列 <列名>]」的形式并入备注，所以核对时顺手看一眼备注有没有异常长的一段。
+数量对得上还不算完，再抽查 2–3 条，其中一条带 TOTP：
+抽查动作
+操作
+对密码
+选中条目按 ⏎ 或 ⌘⇧C 复制密码，粘到对应站点真登一次
+对 TOTP
+按 ⌥⇧C 复制验证码，确认目标站点接受
+对用户名 / 网址
+详情页逐字段比对，重点看带特殊字符的密码有没有被截断
+1PUX 的结果页还会随机抽几条标题与类别供对照（抽样条数以当前版本为准 ⚠），但不会展示密码与正文，真正的核对还是要回主列表。
+五、备份、恢复与回滚：先证明能还原
+顺序很重要，别用真实凭据做第一次恢复测试。
+建一个临时库（文件菜单「新建密码库…」），塞 3–5 条合成凭据（ test-01 之类，密码随便但格式真实）。
+做一次加密备份（⌘E，或菜单「数据」→「导出…」→ 加密备份），记下文件路径与时间。
+把临时库删掉或移到别处，模拟最坏情况。
+用备份恢复（设置 → 数据 →「从备份恢复…」，还没有库时首屏就有该入口），确认条目、字段、TOTP、附件都回来了。
+只有第 4 步通过，再对真实库做第一次备份。
+硬约束：Bitcoffer 的 passkey 是降级版——只能导入、查看、删除，不能创建、不能使用 （见 FEATURES.zh.md 降级读面）。passkey 不随 1PUX 走，但会随加密备份走——这正是「备份不是可选项」的原因；迁完也不等于能拿它登录网站。备份文件本身是加密的，把它当密钥材料对待：放离线介质或你信任的加密存储，别和主密码放在一起。
+真失败了，从三档里挑一档回滚
+级别
+怎么做
+代价
+库级（最干净）
+迁移前先建一个专用试点库，整个导入只在它里面做；不满意就 设置 → 数据 →「管理密码库…」删掉它。删除向导会先要求导出一份该库的加密备份。
+主库全程没被碰过；删库不可逆
+备份级
+设置 → 数据 →「从备份恢复…」→ 选 .bitcoffer → 校验 → 恢复 → 用该库主密码解锁。
+回到备份那一刻，此后的改动丢失
+条目级
+导入只会「新建」，不会覆盖库里已有条目，所以逐条「移到回收站」（⌘⌫）就等于撤销这次导入；回收站支持还原或彻底删除。
+删除是单条目操作，条数多会很慢
+三档都是写操作，所以第零节那条前置检查不是客套：只读态下它们一起失效，届时唯一还能做的是导出。
+六、迁完之后
+删掉导出文件，清空废纸篓。CSV 是明文，删除时机比 1PUX 更紧。
+在原管理器里保留一段时间，确认没有遗漏的自动填充项依赖它。Bitcoffer 没有浏览器扩展，日常取用靠复制粘贴与 ⌘⇧C / ⌘U / ⌥⇧C。
+把主密码与恢复码分开存放，恢复码只在你丢失主密码时使用。
+需要脚本或 AI 客户端取用凭据时，走明确的授权与注入路径，不要让它们读备份文件。
+哪天想搬回 1Password：导出按官方 1PUX v3 结构生成，但 1Password 没有对应类别的条目会被落成安全笔记——字段值与备注保留，类别语义丢失，导出报告不会提示。
+依据
+支持格式、各格式边界与「导入恒为新建」：内部源码 core/cf-importer/src/lib.rs
+「数据」菜单五个导入入口与导出入口、⌘I / ⌘⇧I / ⌘E / ⌘⌫： macos/Bitcoffer/BitcofferApp.swift
+四格式事务语义与重试重复新建提示： macos/Bitcoffer/Views/ImportWizardShell.swift
+放置区流程、逐行勾选与去重分类： macos/Bitcoffer/Views/DropzoneImportView.swift
+预检统计、抽样核对、删源建议： macos/Bitcoffer/Views/PuxImportView.swift
+CSV 9 列映射、表头别名、未映射列并入备注： core/cf-importer/src/csv/mapping.rs
+CSV 上限（50 MB / 10 000 行 / 64 KiB 字段 / 64 列）与编码回退： core/cf-importer/src/csv/parser.rs
+导入与恢复的许可门禁组： core/cf-ffi/src/api.rs 、 core/cf-session/src/vault.rs
+到期 / 撤销状态拒写、读与导出放行的口径： core/cf-ffi/src/official.rs
+6002 / 6003 / 6005 / 6006 的编号： core/cf-domain/src/error.rs
+导出三入口、明文双重确认、删库向导强制先备份： macos/Bitcoffer/Views/ExportView.swift
+设置 → 数据各入口、文件菜单「新建密码库…」： macos/Bitcoffer/Views/SettingsView.swift 、 macos/Bitcoffer/Views/VaultSwitcherView.swift
+App 内入口、快捷键、恢复路径与「密码保护导出不支持」： macos/Bitcoffer/Views/HelpCenterContent.swift
+1PUX 导出结构与降级行为： core/cf-exporter/src/pux.rs 、 CHANGELOG.md
+桌面 1PUX 不含 passkey 字段： core/cf-importer/src/pux/passkey.rs
+以上入口名称与路径以 App 当前版本为准；标 ⚠ 的项未经真机实测，遇到显示不一致时，以应用内实际界面为准。上述源码文件位于内部仓库，改动随版本推进，核对时请以对应版本的代码为准。
+Bitcoffer 是本地优先的 macOS 密码管理器。
+密码、密钥与凭据只存在你的 Mac 上：无云同步、无账号、无遥测，唯一的出站请求是更新检查。
+下载 Bitcoffer
+许可与价格
+相关
+Bitcoffer 首页 本地优先密码管理器，功能与许可。
+隐私政策 哪些数据留在本机、MCP 网关的边界。
+
+---
+
+## https://bitcoffer.cygnusyang.top/learn/
+
+Learn
+The claims, unpacked
+A product page has to compress. These pages do not. Each one takes a single claim — no cloud, local-first, secrets for AI, encrypted vault — and states what it means, what it costs, and the part that does not hold.
+Updated 2026-11-17
+Start with what you can check
+How to verify a password manager really does not talk to the internet Four commands against a shipped build: entitlements, linked frameworks, live sockets, dependency graph. Each answers a different question, and none of them proves the source matches the binary.
+Then what it protects — and does not
+What a local vault protects against, and what it does not Disk theft, cloud breach, an unlocked session, malware, forgotten credentials. The "no" rows decide whether this class of product fits you.
+What "local-first" actually costs Sync becomes a procedure, backups become yours, a lost laptop is a lost vault. Includes the four cases where a cloud manager is simply the better answer.
+For the AI-agent workflow
+Let an AI agent use a secret without putting it in the prompt Four read-only MCP tools, no reveal tool at all, the value injected into a child process — and the exact boundary where that guarantee stops.
+Step-by-step guides
+迁入与回滚指南：1Password、Bitwarden、macOS 密码、CSV（中文） Import paths, the preflight report, the entry-count check, and three levels of rollback when it goes wrong.
+Bitcoffer is a local-first password manager for macOS.
+US$9.99 a year, two Macs, 30-day free trial. No account, no cloud sync, no telemetry — and the app ships the commands that let you check that.
+Download Bitcoffer
+Pricing
+
+---
+
+## https://bitcoffer.cygnusyang.top/learn/verify-no-cloud.html
+
+Learn · verification
+How do I verify a password manager really does not talk to the internet?
+You do not verify the promise. You verify the binary: what it is allowed to do, what it links against, what it opens while it runs, and what its dependency graph contains. Four checks, four different questions — and each one has a failure mode that a marketing page will never mention.
+Updated 2026-11-17 · by cygnus, the developer of Bitcoffer
+Why "no cloud" is usually unfalsifiable
+Almost every password manager says your data stays private. Very few of them say something you can disprove. "Encrypted in transit and at rest" is true of a service that reads your vault. "Zero knowledge" is a claim about a protocol you cannot inspect from outside. The words are chosen so that no command you run will contradict them.
+A checkable claim has a different shape: this app cannot open a listening socket, and it opens no connection while idle — here is the command, run it yourself. That claim can fail. Run lsof and see a connection you cannot explain, and the claim is dead. That is what makes it worth reading.
+There is no shortcut here. Trust in a password manager is not established by a better-written privacy policy; it is established by a smaller number of things you have to take on faith. Below, four checks and — more usefully — what each one fails to cover.
+Check 1: what the app is permitted to do
+Every macOS app that touches the network needs an entitlement for it. The entitlements are inside the signed bundle, so you can read them without the source:
+codesign -d --entitlements - /Applications/Bitcoffer.app
+What you are looking for, on any app making this claim:
+com.apple.security.app-sandbox is true . Without the sandbox the entitlement list is advisory — a signed app outside the sandbox can do whatever its user can do.
+com.apple.security.network.server is absent. This is the one that matters most and is checked least. A client socket lets an app call out; a server socket lets something call in. A password manager never needs the second one, and if it is present, "local" means something different from what you assumed.
+At most com.apple.security.network.client appears, and you know why. An update check needs a client socket. If that entitlement exists, the honest version of the claim is "no network except one host I can name", not "no network".
+The failure mode of this check: entitlements constrain what the sandboxed process may do. They say nothing about a second process the app launches — a helper tool with its own entitlements. If you are auditing seriously, list the helpers too: ls /Applications/Bitcoffer.app/Contents/ and check each binary in MacOS/ and Helpers/ the same way.
+Check 2: what the binary links against
+otool -L /Applications/Bitcoffer.app/Contents/MacOS/Bitcoffer
+This lists the dynamic libraries. The question it answers is not "does the app have network code" — it always does, in some form — but "did the developer pull in a full HTTP stack they do not need".
+Three outcomes, and readers routinely misread the second one:
+What you see
+What it means
+No network library at all
+Strongest outcome, and rare — it means even the update check goes through something unusual
+CFNetwork only, no Network.framework
+Expected for a macOS app whose only outbound code is an update check through URLSession . CFNetwork is the system framework underneath it; its presence is not evidence of extra behaviour
+libcurl , libssl , a vendored reqwest -style stack
+Someone linked a general-purpose HTTP client. It is not proof of malice, but it is a much larger surface than an update check needs
+Bitcoffer lands in the second row deliberately, and the distinction is worth stating precisely because it is the kind of detail a vendor usually blurs: CFNetwork present, Network.framework absent, no third-party network code. The app's own self-certification page prints these commands and says the same thing.
+The failure mode here: otool -L shows what is linked, not what is called. A framework that is linked and never used looks identical to one that is used constantly.
+Check 3: what it actually opens while running
+This is the only check that observes behaviour rather than capability, and it is the one people skip because it requires the app to be running.
+pgrep -x Bitcoffer
+lsof -nP -iTCP -iUDP -a -p <pid>
+The -a flag is not optional. Without it, lsof treats -i and -p as alternatives and prints every network connection on the machine, which is how a lot of hand-written audits accidentally "prove" that an app is calling out when it is not.
+An empty result means no TCP or UDP socket belongs to that process. Two honest caveats:
+Idle is not the same as never. An app that checks for updates on request will show a connection while the check runs. The claim to test is the steady state : launch it, leave it alone, and look again after a minute.
+A moment of observation is a sample, not a proof. A connection that lasts 200 ms and happens once a day can be missed by any single lsof . This is why check 4 exists.
+Check 4: what the code is allowed to depend on
+Static and dynamic checks see the shipped binary. The dependency graph sees the intent, and it is the one check that can fail loudly in CI rather than quietly in production:
+cd core && cargo tree --workspace -e normal
+For a Rust core the question is narrow and answerable: does anything in the normal dependency set pull in an HTTP client or an async runtime with networking enabled? reqwest , hyper , or tokio with its net feature are the usual suspects. A CI job can assert their absence on every commit, which is a stronger guarantee than a review that happened once:
+./tools/check_no_network.sh
+The failure mode: a dependency graph is only as good as the code that builds it. Feature flags can enable networking in a crate you would not expect, and a transitive dependency can change behaviour in a patch release. This check tells you what the project intends, not what a specific build did.
+What none of the four checks prove
+They do not prove that the binary you downloaded was built from the source the developer describes. A signed, notarized, correctly-entitled app can still contain code its author never published, and no command available to a user distinguishes that from an honest build.
+That gap is closed by only two things, and it is worth being blunt about which one you have:
+Reproducible builds , where anyone can rebuild from source and compare hashes. Very few consumer apps do this, because it is genuinely hard.
+Reading the source yourself , under whatever access the vendor grants. Bitcoffer's source is private; the site offers a source audit by email instead. That is a weaker guarantee than a public repository, and calling it anything else would be dishonest.
+So the realistic conclusion for any local-first password manager is: the four checks shrink what you have to trust from "our servers are secure" to "this developer built what they said they built". That is a real improvement and it is not the same as proof. Anyone who tells you they have the proof is selling something.
+Run all four in about five minutes
+APP=/Applications/Bitcoffer.app
+codesign -d --entitlements - "$APP" 2>&1 | grep -i network
+otool -L "$APP/Contents/MacOS/Bitcoffer" | grep -iE 'curl|ssl|network'
+open -a Bitcoffer && sleep 5
+lsof -nP -iTCP -iUDP -a -p "$(pgrep -x Bitcoffer)"
+Expected output for Bitcoffer: one network.client entitlement and no network.server ; no third-party network library (system CFNetwork is expected); and an empty lsof while the app sits idle. If any line disagrees with that, the claim is wrong — not "probably still fine".
+Bitcoffer is a local-first password manager for macOS.
+Credentials stay on your Mac: no cloud sync, no account, no telemetry. The only outbound request is the update check, and the app ships the commands above in its own settings so you do not have to take this page's word for it.
+Download Bitcoffer
+Pricing
+Related
+What a local vault protects against, and what it does not Learn · threat model
+Let an AI agent use a secret without putting it in the prompt Learn · MCP
+What "local-first" actually costs Learn · trade-offs
+Bitcoffer home Features, pricing and the download
+
+---
+
+## https://bitcoffer.cygnusyang.top/learn/vault-threat-model.html
+
+Learn · threat model
+What does a local vault protect against, and what does it not?
+It protects the data at rest: a stolen disk, a copied file, a backup on the wrong drive. It does not protect an unlocked session, a machine running malware as you, or you forgetting the one thing you cannot reset. Written down because a security page that lists only the first column is a sales page.
+Updated 2026-11-17 · by cygnus, the developer of Bitcoffer
+The threat table
+Threat
+Stopped?
+By what
+Disk or laptop stolen while the app is closed
+Yes
+The vault file is ciphertext; the key needs your master password, stretched with Argon2id
+Vault file copied to another machine
+Yes, if the copy cannot guess the password
+Same as above — the file is not bound to a device
+Vendor's server breached
+Not applicable
+There is no server holding your vault
+Vendor shut down, acquired, or changed their terms
+Not applicable
+Your file, your machine, your key
+Malware running as you, while the vault is unlocked
+No
+—
+Someone at your unlocked Mac
+Partly
+Touch ID and re-prompt on sensitive screens; not a defence against a person who has your session
+Physical access plus your master password
+No
+—
+You forget the password and lose the recovery code
+No, by design
+No escrow exists to undo it
+Read the "no" rows first. They decide whether this class of product fits you, and no vendor can move them with better copy.
+How the at-rest protection actually works
+Four layers, and the design choices in each one explain the limits in the table above:
+Key derivation: Argon2id. The master password is stretched with a memory-hard function, so guessing is expensive in RAM as well as time. The parameters live in the vault header, which means a vault can be re-keyed with stronger settings later without the file format changing.
+Encryption: AEAD. The vault body is sealed with an authenticated cipher (XChaCha20-Poly1305), so a modified file fails to open rather than opening to garbage. Bitcoffer routes all sealing through a single crypto entry point rather than letting each module pick its own.
+The master password is not stored. There is no verifier to steal and no "hint" field. A wrong password is simply a key that produces an authentication failure.
+Recovery is a wrapped key, not a backdoor. A recovery code derives a separate key that wraps the vault's data key with AES-256-GCM. That is why recovery works without the password, and why losing both is unrecoverable: the code is the second key, not a request to a support desk.
+What this adds up to: an attacker with your disk gets a file that costs real money to attack, and an attacker who also gets your recovery code gets everything. Both statements are load-bearing.
+The four cases it cannot cover
+1. An unlocked session
+Once you unlock, the data key is in memory and the app will decrypt on request. Anything that can ask the app — a script, a malicious binary, a compromised editor plugin running as you — can get what it asks for. Touch ID shortens the window; it does not close it. This is the boundary every local password manager shares, and any claim to have solved it deserves hard evidence before you believe it.
+2. Malware that targets the clipboard or the screen
+Copy a password, and it is in the clipboard where any process can read it. Look at a password while someone records the screen and it is in a video. A vault protects storage; it cannot protect a value after you have deliberately exposed it to the system.
+3. Physical access with cooperation
+If someone has your machine and can make you unlock it, encryption is not the relevant control. The relevant control is that the vault is not the only copy of anything you cannot afford to lose — see the next section.
+4. Forgotten credentials with no recovery code
+This is the failure that actually happens most often, and it is a design choice rather than a flaw. A vendor who can reset your password can also be compelled to, and can also be breached. Choose which risk you want; do not expect both.
+Why this decides your backup plan
+The threat you are actually worried about tells you what to back up, where to put it, and how often — and doing it the other way round produces a backup that protects against the wrong thing:
+If your real worry is…
+Then…
+Device theft or disk failure
+An encrypted backup kept off the machine, restored once to prove it works
+Ransomware or malware on your Mac
+A backup the malware cannot reach — offline or on a different account, not a folder the same process can encrypt
+Forgetting the master password
+A recovery code stored somewhere you can still reach if the Mac is gone
+Accidentally deleting an item
+Versioned backups with a retention window, not a single overwritable copy
+Notice that three of those four require the backup to live somewhere other than the vault's own directory. A backup inside the same folder as the vault is a second copy, not a backup.
+The claim you can check, and the one you cannot
+Two different assertions get bundled together in security marketing, and separating them is most of the value of a threat model:
+Checkable: the app cannot open a server socket, opens no connection while idle, and links no third-party network code. Four commands , five minutes, and the result is either consistent or it is not.
+Not checkable by you: that the binary was built from the source the developer describes. No user-accessible command answers that. Bitcoffer's source is private, and the site offers a source audit by email instead — weaker than a public repository, and worth saying so plainly.
+A threat model that does not draw that line is not a threat model. It is reassurance, and reassurance is what you get from the products that need it most.
+Bitcoffer is a local-first password manager for macOS.
+An Argon2id-derived key, an AEAD-sealed vault, a recovery code you hold, and no server anywhere in the path. US$9.99 a year, two Macs, 30-day trial.
+Download Bitcoffer
+Pricing
+Related
+What "local-first" actually costs Learn · trade-offs
+How to verify a password manager really does not talk to the internet Learn · verification
+Let an AI agent use a secret without putting it in the prompt Learn · MCP
+Privacy policy What is stored where, including the update check
+
+---
+
+## https://bitcoffer.cygnusyang.top/learn/local-first-password-manager.html
+
+Learn · trade-offs
+What does "local-first" actually cost?
+Three things, and they are not small: you handle multi-device sync, you own the backups, and a lost laptop is a lost vault unless you prepared for it. The benefit is real — nobody else holds your key — but a comparison that only lists the benefit is an advertisement.
+Updated 2026-11-17 · by cygnus, the developer of Bitcoffer
+The definition, reduced to two questions
+"Local-first" gets used loosely enough to mean almost anything. Two questions cut through it:
+Where does the ciphertext live? On your disk, or on a server that could be compelled, breached, or shut down.
+Who can derive the key? Only you, from something you know and hold — or also the vendor, because recovery goes through their account system.
+A service where you hold the key and they hold an encrypted blob is meaningfully different from one where they hold both. But it is not the same as holding everything yourself, and the difference is precisely where the costs appear.
+Cost 1: multi-device sync becomes a procedure
+With a cloud manager, a second machine is a login. With a local vault, a second machine is a file transfer, and you have to decide how it happens:
+Approach
+What it costs
+Where it breaks
+Encrypted backup to a USB drive, restored on the other Mac
+Manual, and you must remember to do it
+You forget for six weeks and the second Mac holds stale passwords
+Vault file in iCloud Drive or Dropbox
+Convenient, and it re-introduces a cloud provider into the story
+Two machines writing one file produce conflicts; the provider now holds your ciphertext even though it cannot read it
+Export and import via 1PUX or CSV
+Fully manual, and plaintext leaves the vault during export
+Plaintext export is the most dangerous artifact in this workflow — delete it every time
+None of these is wrong. What is wrong is choosing a local-first manager without noticing that this decision is now yours. A sync conflict on a password vault is not a merge conflict on a text file: you cannot look at both versions and pick the better one, because you cannot read either.
+Cost 2: backups are yours, and a backup you have not restored is a hypothesis
+The reason cloud managers charge money is partly that they run backups you never think about. Removing the backend removes that. What a local vault owes you in exchange is a recovery path you can test:
+An encrypted backup you can restore. Not "an export exists" — a restore you have performed once with data you did not care about.
+A recovery code kept somewhere that is not the machine. Bitcoffer wraps the vault's data key with a recovery key derived from a code you store yourself, using AES-256-GCM. Lose both the master password and the code and the vault is gone, by design — there is no support line that can unlock it, because there is no key escrow.
+A deletion path that forces the first two. A "delete vault" action that does not stop to ask for a backup is a data-loss bug with a friendly name.
+This is the cost that most often gets discovered the hard way. The design question to ask any vendor is not "do you support backups" but "what exactly happens to my data if I forget my master password and lose the recovery code" — and the honest answer for a real local-first product is "it is unrecoverable".
+Cost 3: a lost device is a lost vault until you prove otherwise
+Laptop stolen, disk dead, macOS reinstalled without a migration: in each case the vault came with the machine and left with it. The difference between an inconvenience and a catastrophe is one artifact — a backup, or a second device holding the same data — and whether you checked it this quarter.
+A practical rule: if you cannot name the last time you restored your vault, you do not have a backup. You have a file you believe in.
+What you get for those three costs
+No server to breach. There is no table of encrypted blobs with your email attached, because there is no server. A breach that does not exist cannot leak you.
+No account to be locked out of. Nothing to suspend, nothing to require a phone number for, no policy change that ends your access.
+A vendor that cannot be compelled to hand over what it does not have. This matters more for some people than others, and it is a legitimate reason to accept the three costs above.
+The claim is checkable. A backend you cannot see is a promise; a vault file on your disk and a closed network entitlement are facts you can inspect. The four checks take five minutes.
+When a cloud manager is the better answer
+Be honest about this list, because choosing against it deliberately is different from being sold against it:
+You use more than two devices, or switch often. A family with four machines and two phones will have a worse time with manual sync than with a subscription.
+You share credentials with other people. Shared vaults need a server, or a lot of discipline. Local-first means one person, one file.
+You will not test a restore. If the backup discipline is not going to happen, letting a provider run it is the safer choice — as long as you understand the trade you just made.
+You need browser autofill everywhere. A desktop vault and a browser extension solve different problems; pick the one that matches where you actually type passwords.
+What Bitcoffer does about the three costs
+It cannot remove them — they are inherent to holding your own key — but it can make each one smaller:
+Cost
+What the product does
+Sync
+An open export path (1PUX-compatible, CSV, opvault import) so moving to a second machine does not mean re-typing. One licence covers two Macs
+Backups
+Encrypted backups with a documented recovery path, a recovery code held by you, and a delete flow that requires a backup first
+Device loss
+Vault-file portability: copy the file, restore the backup, or use the recovery code on a new machine
+Lapse in payment
+The app drops to read-only rather than locking you out — you can still open, view and export your vault. Your data is never held hostage for a renewal
+The last row is a policy decision worth naming, because the opposite is common: an expired subscription that encrypts your own data against you turns a billing event into a data-loss event.
+Bitcoffer is a local-first password manager for macOS.
+An encrypted vault file, Touch ID unlock, a recovery path you control, and a read-only MCP server for AI tools. US$9.99 a year, two Macs, 30-day trial.
+Download Bitcoffer
+Pricing
+Related
+What a local vault protects against, and what it does not Learn · threat model
+How to verify a password manager really does not talk to the internet Learn · verification
+迁入与回滚指南（中文） Guide · import paths and three levels of rollback
+
+---
+
+## https://bitcoffer.cygnusyang.top/learn/mcp-secrets-without-exposing.html
+
+Learn · MCP
+How do I let an AI agent use a secret without putting it in the prompt?
+Not by asking it politely to forget. By never handing it the value: a local MCP server injects the secret into a child process's environment and returns only that process's output. The model gets the result. It never gets the credential.
+Updated 2026-11-17 · by cygnus, the developer of Bitcoffer
+What actually happens when you paste a key into a chat
+Three things, none of them reversible:
+It is in the transcript. The conversation is stored, cached, and often exported. Deleting the message does not delete the copies already sent.
+It is in the context window on every turn. Every subsequent request re-sends it. A key pasted at message two is re-transmitted dozens of times before the session ends.
+It has left your machine. Whatever the provider's logging and retention policy is, you now depend on it. For a credential that talks to production, that is a decision made in five seconds and hard to undo for a year.
+The usual mitigation — "rotate it afterwards" — is the tell that the workflow is broken. A credential you rotate after every use is a credential you cannot use casually, which is the entire point of having agents do the work.
+The pattern that avoids it
+Keep the secret in a local vault. Give the agent a way to ask for a command to be run with the secret in its environment , and return only that command's stdout. The model writes the command; the vault provides the value; the value never enters the conversation.
+agent → run_with_secret(secret: "OPENAI_API_KEY", cmd: "curl", args: ["-sS", "https://api.openai.com/v1/models"])
+vault → spawns curl with OPENAI_API_KEY in its environment
+agent ← the HTTP response body, and nothing else
+Four properties follow, and they are worth separating because vendors routinely merge them into one vague claim:
+The value is not in the tool's return payload. Structural: no code path builds a success response containing the secret.
+There is no tool that reveals it. Not a permission flag, not an admin mode — the tool is not registered, so a call to it returns JSON-RPC -32601 Method not found .
+Output is redacted as a second layer. Whatever the child process prints is passed through a filter that replaces strings matching known secret fingerprints before the text reaches the model.
+The audit is local. Usage is recorded on the machine that holds the vault, so "which agent used which secret" is answerable without a remote log.
+The four tools, and the one that does not exist
+Bitcoffer exposes exactly four read-only tools. The list is short on purpose: every tool added to this surface is another path by which a value could leak.
+Tool
+Returns
+Never returns
+list_secret_names
+Names, optionally filtered by vault
+Values
+list_secrets
+Metadata: name, id, category, updated timestamp
+Values
+get_secret_metadata
+Read-only metadata for one item, plus the login username when the item has one
+Values
+run_with_secret
+The child process's stdout, after redaction
+The value, and any of the child's other file descriptors
+There is no reveal_secret , no get_password , no dump_vault , no export_all_secrets . This is the part of the design that is easiest to verify and hardest to fake: unregistered tools return -32601 , so you can check the surface yourself by sending tools/list and counting what comes back.
+The run_with_secret schema is deliberately small — secret , cmd , optional env_name , args , cwd . There is no shell flag, so the command is not passed through /bin/sh and cannot be a pipeline with a second command hidden behind a semicolon.
+The limitation, stated plainly
+Redaction is a filter over text, and a filter is not a boundary. Once a child process holds the secret in its environment, its own output is outside Bitcoffer's control . If the agent runs sh -c 'echo $OPENAI_API_KEY' , the value goes to stdout and the redactor may or may not catch it — the filter looks for known fingerprints, which is a heuristic, not a guarantee.
+So the guarantee has an exact shape, and it is worth stating in the form you can defend:
+The value is never returned by the vault . Whether it appears in a child process's output depends entirely on what that child does with it.
+In practice this means the command you allow matters more than the filter. Running a client that reads the variable and sends it to an API is safe. Running a shell that prints its environment is not, and no amount of filtering makes it safe. Treat run_with_secret as "use this credential in a tool that needs it", not as "run anything with the credential available".
+How the transport is protected
+A local server that hands out credentials invites an obvious question: which local process gets to talk to it? Over a Unix domain socket Bitcoffer applies four checks, and the second one is the interesting one:
+Check
+Mechanism
+Single connection lifetime
+The listener accepts once; EOF closes the server cleanly
+Peer identity
+The connecting process's PID must equal the PID of the process that spawned the server ( LOCAL_PEERPID plus getpeereid on macOS, SO_PEERCRED on Linux). A different process, even the same user, is refused
+Session challenge
+A random value passed in the spawn environment and echoed back on initialize , so a process that merely finds the socket path cannot use it
+Replay
+Message ids must be monotonically increasing, as with stdio
+The socket file is mode 0600 and its directory 0700 . Missing handshake material is a configuration error, not a permissive default: the server exits rather than serving without it.
+Wiring it up
+The CLI ships inside the app bundle and must run from there — the signature is bound to the bundle, so a copied binary will not work:
+claude mcp add --scope user bitcoffer \
+-e BITCOFFER_VAULT_DIR=/path/to/vault \
+-- "/Applications/Bitcoffer.app/Contents/Helpers/bitcoffer.app/Contents/MacOS/bitcoffer" mcp --provider bitcoffer
+For a client that launches the server itself, bitcoffer mcp --uds /path/to/socket switches the transport from stdio to a Unix socket without changing the protocol frames. The MCP surface is opt-in, and it is read-only: it can list, describe and run-with, but it cannot create, edit or delete a vault item.
+What this does not fix
+An unlocked machine. Any process running as you can ask the vault for a command to be run with a secret. The MCP layer protects the value from the model , not from malware .
+A model that writes a bad command. curl -H "Authorization: Bearer $KEY" https://example.com sends the credential wherever the URL says. Injection protects the context window; it does not audit intent.
+Secrets that must be typed into a UI. The pattern works for command-line tools. A login form in a browser still needs the password, and a password manager's autofill is a different mechanism with different exposure.
+Bitcoffer is a local-first password manager for macOS.
+An encrypted vault, Touch ID unlock, and a local MCP server with four read-only tools. Secret values are injected into a child process and never returned to the model.
+Download Bitcoffer
+Pricing
+Related
+How to verify a password manager really does not talk to the internet Learn · verification
+What a local vault protects against, and what it does not Learn · threat model
+What "local-first" actually costs Learn · trade-offs
+Bitcoffer home Features, pricing and the download
+
+---
+
+## https://bitcoffer.cygnusyang.top/privacy
+
+中文
+Bitcoffer Privacy Policy
+Last updated: 2026-10-25 · The full terms and scope of application are governed by PRIVACY.md in the repository
+In one sentence : Bitcoffer collects nothing: no account, no telemetry, no analytics, no cloud sync, no third-party SDKs. Your vault exists only on your Mac, encrypted with your master password. The only network access happens when you click "Check for Updates", and it goes to four fixed GitHub hosts. §8 explains how to verify every claim below yourself.
+1 · What we do not do
+Not done
+Detail
+No account
+There is no sign-up, no email, no user ID anywhere in the product
+No telemetry
+No analytics SDK, no crash reporter, no usage counters, no "anonymous" beacons
+No cloud sync
+The vault is a local file; Bitcoffer never uploads it
+No ads, no tracking
+Nothing to opt out of, because nothing is collected
+No third-party network SDKs
+The app links no ad/analytics/font/CDN frameworks
+2 · What stays on your Mac
+Data
+Where
+Protection
+Vault (items, TOTP secrets, passkey metadata)
+~/.bitcoffer/vaults/<vault-uuid>/
+Argon2id-derived key + AEAD; master password never stored
+Diagnostics log
+~/Library/Logs/Bitcoffer-diag.log
+Local text; never uploaded automatically
+Clipboard
+macOS pasteboard, only when you copy a field
+Optional auto-clear after a timeout you set
+Preferences
+UserDefaults in the app container
+Language, lock timeout, etc.
+Nothing here leaves the machine unless you export or copy it.
+3 · The only network access: update checks
+Bitcoffer performs a network request only when you explicitly ask it to check for updates . There is no background polling.
+Item
+Value
+Hosts (allow-listed)
+api.github.com , github.com , objects.githubusercontent.com , release-assets.githubusercontent.com
+What is sent
+A standard HTTPS GET for …/releases/latest/download/update-manifest.json , plus the default HTTP headers of the system URL session (e.g. User-Agent ). No vault data, no identifiers, no version fingerprint beyond the request path.
+What is received
+Signed manifest (Ed25519) + download URLs; the manifest signature is verified against a public key embedded in the app before anything is trusted
+Downloads
+Bitcoffer-vX.Y.Z.zip from the same allow-list; SHA-256 is checked against the signed manifest
+If the update check fails, the app keeps working offline — it simply reports the error.
+4 · AI tools / MCP integration (opt-in)
+The MCP server speaks stdio or a Unix domain socket ( $BITCOFFER_MCP_UDS ) — never TCP, never a public port.
+Tools are read-only by default : an AI client can list item names/metadata and, if you approve, run a command with a secret injected into that subprocess's environment.
+Secret values are never returned to the model context; there is no tool that prints a password.
+Registration with Claude Code / CodeBuddy / Codex writes a local config file; nothing is sent to us.
+If you never enable it, no MCP process runs.
+5 · Diagnostics
+Logs are written locally and rotated on disk . They never leave the machine on their own.
+If you file a bug, you may attach the relevant log manually — review it first ; logs deliberately never contain password values (design rule R2), but they do contain timestamps, error codes and file paths.
+There is no automatic crash reporting. If the app crashes, macOS may create a crash report in ~/Library/Logs/DiagnosticReports/ — that file is yours, and is only shared if you choose to.
+6 · Deleting your data
+Action
+Effect
+Delete an item
+Moves to Trash inside the vault; can be restored or permanently deleted
+Delete a vault
+Removes the vault directory; unrecoverable without an encrypted backup
+Delete the app
+Removes the binary; the vault directory stays unless you remove it
+Full removal
+Delete the app and ~/Library/Containers/top.cygnusyang.coffer/
+7 · Children / legal
+Bitcoffer collects no personal data at all, so it collects nothing from minors either. It is a local utility, not a service; there is no account relationship and no data processing agreement to enter into.
+8 · Verify these claims yourself
+Trust should not require believing a markdown file:
+Entitlements — the built app declares App Sandbox plus exactly one network entitlement:
+codesign -d --entitlements - /Applications/Bitcoffer.app
+You should see com.apple.security.app-sandbox and com.apple.security.network.client , and no other network.* key.
+Watch the traffic — run the app under Little Snitch / LuLu / nettop , or simply disconnect from the network: everything except the update check keeps working.
+Read the source — network code is isolated in the updater: macos/Bitcoffer/Updater/ . Grep for URLSession to enumerate every call site.
+Check the logs — ~/Library/Logs/Bitcoffer-diag.log is plain text; read it.
+9 · Changes to this policy
+Any change to data handling will be recorded in CHANGELOG.md and in this file's git history. Because Bitcoffer has no server side, there is no way for us to change what happens to your data without shipping a new app version — and every version is a signed, inspectable artifact.
+10 · Contact
+Security issues: see SECURITY.md (private channel).
+Everything else: GitHub Issues .
+11 · Website analytics
+Bitcoffer’s website records page views, download clicks, referral tags, page language and country codes. The browser keeps referral tags for the current session. The server uses a daily IP hash for rate limiting and retains analytics events for 90 days. Website analytics receive no vault contents.
+← Back to Bitcoffer home
+
+---
+
+## https://bitcoffer.cygnusyang.top/privacy-zh
+
+English
+Bitcoffer 隐私政策
+最后更新：2026-10-25 · 完整条款与适用范围以仓库中的 PRIVACY.md 为准
+一句话 ：Bitcoffer 不收集任何数据。没有账号、没有遥测、没有云同步、没有第三方 SDK。你的密码库只存在于你的 Mac 上，用你的主密码加密。 唯一 的网络访问，是你在点「检查更新」时向 GitHub 的四个固定域名发一个 HTTP 请求。
+1 · 我们不做什么
+不做
+说明
+没有账号
+产品里没有注册、没有邮箱、没有用户 ID
+没有遥测
+没有分析 SDK、没有崩溃上报、没有使用计数、没有「匿名」打点
+没有云同步
+密码库是一个本地文件，Bitcoffer 从不上传它
+没有广告与追踪
+没有需要你关闭的开关，因为什么都没有收集
+没有第三方网络 SDK
+不链接广告、分析、字体或 CDN 框架
+2 · 什么留在你的 Mac 上
+数据
+位置
+保护
+密码库（条目、TOTP 密钥、通行密钥元数据）
+~/.bitcoffer/vaults/<vault-uuid>/
+Argon2id 派生密钥 + AEAD；主密码从不存储
+诊断日志
+~/Library/Logs/Bitcoffer-diag.log
+本地纯文本， 从不自动上传
+剪贴板
+macOS 剪贴板，仅在你复制字段时写入
+可选：按你设定的超时自动清空
+偏好设置
+应用容器内的 UserDefaults
+语言、锁屏超时等
+除非 你 主动导出或复制，否则这些内容不会离开这台机器。
+3 · 唯一的网络访问：检查更新
+Bitcoffer 只在你明确要求检查更新时 才发起网络请求。没有后台轮询。
+项目
+内容
+白名单域名
+api.github.com 、 github.com 、 objects.githubusercontent.com 、 release-assets.githubusercontent.com
+发送什么
+对 …/releases/latest/download/update-manifest.json 的标准 HTTPS GET，加上系统 URL session 的默认请求头（如 User-Agent）。 不含密码库数据、不含标识符、除请求路径外不含版本指纹。
+收到什么
+签名清单（Ed25519）与下载地址；在信任任何内容之前，先用内置于 App 的公钥校验签名
+下载
+Bitcoffer-vX.Y.Z.zip ，来自同一白名单；SHA-256 与签名清单比对
+检查更新失败时，App 照常离线可用，只会把错误报给你。
+4 · AI 工具 / MCP 集成（需你手动开启）
+MCP 服务走 stdio 或 Unix domain socket （ $BITCOFFER_MCP_UDS ），从不走 TCP，从不监听公网端口。
+工具默认 只读 ：AI 客户端可以列条目名称与元数据；经你批准后，才能在把密钥注入该子进程环境的前提下执行命令。
+密钥值从不回传到模型上下文——没有任何一个工具会打印密码。
+向 Claude Code / CodeBuddy / Codex 注册时只写本地配置文件，不向我们发送任何内容。
+你若不开启，就没有任何 MCP 进程在跑。
+5 · 诊断
+日志写在本地并在磁盘上轮转，不会自行离开这台机器。
+提交问题时你可以手动附上相关日志—— 请先自己看一遍 。日志按设计规则（R2）不含密码值，但会含时间戳、错误码与文件路径。
+没有自动崩溃上报。App 崩溃时 macOS 可能在 ~/Library/Logs/DiagnosticReports/ 生成报告，那份文件属于你，只有你选择分享时才会外流。
+6 · 删除你的数据
+操作
+效果
+删除条目
+移入库内回收站，可恢复或彻底删除
+删除密码库
+移除库目录；没有加密备份则 不可恢复
+删除 App
+移除二进制；库目录仍然保留，除非你自己删除
+彻底清除
+删除 App 以及 ~/Library/Containers/top.cygnusyang.coffer/
+7 · 儿童与法律
+Bitcoffer 完全不收集个人数据，因此也不收集未成年人的数据。它是一个本地工具，不是在线服务：没有账号关系，也没有需要签署的数据处理协议。
+8 · 自己验证这些说法
+信任不该需要你相信一份 markdown 文件：
+权限声明 —— 构建出的 App 声明 App Sandbox 与恰好一条网络权限：
+codesign -d --entitlements - /Applications/Bitcoffer.app
+应当只看到 com.apple.security.app-sandbox 与 com.apple.security.network.client ，再无其他 network.* 键。
+盯着流量 —— 用 Little Snitch / LuLu / nettop 观察，或者干脆断网：除检查更新外，其余功能照常工作。
+读源码 —— 网络代码只存在于更新模块 macos/Bitcoffer/Updater/ ，搜索 URLSession 即可枚举全部调用点。
+看日志 —— ~/Library/Logs/Bitcoffer-diag.log 是纯文本，直接读。
+9 · 政策变更
+任何数据处理上的变化都会记录在 CHANGELOG.md 与本文件的 git 历史里。Bitcoffer 没有服务端，因此我们无法在不发布新版本的情况下改变你数据的去向——而每个版本都是签名、可检查的产物。
+10 · 联系我们
+安全问题：见 SECURITY.md （私有通道）。
+其他一切： GitHub Issues 。
+11 · 官网访问统计
+Bitcoffer 官网记录页面访问、下载按钮点击、来源标识、页面语言及国家代码，用来了解哪些入口带来下载。浏览器仅在当前会话保存来源标识。服务端用按天变化的 IP 哈希限流，访问统计事件保留 90 天。密码库内容不会进入官网统计。
+← 返回 Bitcoffer 首页
+
+---
+
+## https://bitcoffer.cygnusyang.top/refund
+
+中文
+Bitcoffer Refund Policy
+Last updated: 2026-11-15 · Applies to direct-download licences bought through Paddle
+In one sentence : ask within 14 days of being charged and you get your money back, no questions asked. The licence that went with it is cancelled.
+1 · Direct-download licences
+First purchase — full refund if you ask within 14 days of the charge. You do not need a reason.
+Renewals — the same 14 days applies to each annual renewal charge, counted from the renewal date.
+After 14 days — no refund for the remaining part of the year, but you can stop the next renewal at any time; the licence simply runs out at the end of the paid year.
+2 · How to ask
+Email support@cygnusyang.top from the address you paid with, and include the Paddle transaction ID from your receipt. Paddle processes the refund to the original payment method; how quickly it appears depends on your bank, typically 5–10 business days.
+3 · What happens to the licence
+A refunded licence is cancelled, so paste-in serials stop activating new devices. Export your vault before you ask if you want to keep the data — refunds never touch your local vault, which is encrypted on your Mac and never uploaded.
+4 · Card disputes
+If something looks wrong with a charge, email first. A chargeback freezes the licence while the bank investigates, which is slower for everyone than a refund.
+5 · Mac App Store version
+Purchases and subscriptions made through the Mac App Store are billed and refunded by Apple, not by us. Use reportaproblem.apple.com for those.
+6 · Your statutory rights
+Nothing here limits rights you have under the consumer law of your own country, including the EU/UK 14-day right of withdrawal for digital purchases.
+Related: terms of sale · privacy policy · subscribe
+
+---
+
+## https://bitcoffer.cygnusyang.top/refund-zh
+
+English
+Bitcoffer 退款政策
+最后更新：2026-11-15 · 适用于通过 Paddle 购买的直装版授权
+一句话 ：扣款后 14 天内提出，无条件退款；对应的授权同时作废。
+1 · 直装版授权
+首次购买 ：扣款后 14 天 内提出，全额退款，无需说明理由。
+续费 ：每次年度续费同样适用 14 天，从续费当天起算。
+超过 14 天 ：剩余期间不退，但可随时停止下一期续费，授权用到已付年度结束为止。
+2 · 如何申请
+用付款时填写的邮箱发信到 support@cygnusyang.top ，附上收据里的 Paddle 交易编号。退款由 Paddle 原路退回，到账时间取决于发卡行，通常 5–10 个工作日。
+3 · 授权怎么处理
+退款后授权作废，已发序列号不再能激活新设备。如果希望保留数据，请先导出密码库——退款不会触碰你本机的密码库，它加密保存在你的 Mac 上，从不上传。
+4 · 拒付（chargeback）
+对账目有疑问请先发信。直接向银行发起拒付会冻结授权直到调查结束，对双方都更慢。
+5 · Mac App Store 版
+通过 Mac App Store 购买和订阅的款项由 Apple 收取与退还，不经过我们，请在 reportaproblem.apple.com 处理。
+6 · 法定权利
+本政策不限制你所在国家／地区消费者法律赋予的权利，包括欧盟／英国对数字商品 14 天冷静期（withdrawal）的规定。
+相关： 销售条款 · 隐私政策 · 订阅
+
+---
+
+## https://bitcoffer.cygnusyang.top/terms
+
+中文
+Bitcoffer Terms of Sale
+Last updated: 2026-12-24 · Applies to direct-download licences bought through Paddle
+In one sentence : the direct-download version is sold by Paddle as Merchant of Record at US$9.99 per year, and your serial is bound to the Mac whose fingerprint you supplied.
+1 · Who is selling
+The software is developed and operated by 深圳市龙岗区吉华街道日日新信息技术工作室 .
+Direct download — licences bought at bitcoffer.cygnusyang.top/checkout are sold by Paddle.com Market Ltd (Paddle) as Merchant of Record. Paddle is the seller of record for your order and handles payment, invoicing, VAT/sales tax, and refunds. Paddle, not the operator, appears on your card statement.
+Mac App Store — purchases and subscriptions made through the Mac App Store are sold and billed by Apple under Apple's terms. Use reportaproblem.apple.com for those.
+2 · Licence scope
+A purchase grants a personal, non-exclusive, non-transferable licence for one annual term.
+One order covers two Macs . Each serial is bound to the machine fingerprint supplied at checkout or on the claim page .
+Updates are included for the duration of the licence.
+The licence may not be resold, redistributed, or rented. Publicly posted serials are revoked.
+3 · Serial delivery and activation
+After payment, a device-bound serial is emailed to the address you paid with, usually within a minute of Paddle confirming the transaction.
+Open Bitcoffer → Settings → Licence, paste the serial and press Activate.
+On a second Mac, or after a reinstall, use the claim page with your Paddle email and the new machine fingerprint. Lost emails can be re-sent there too.
+Nothing arrived? Check spam, then write to support@cygnusyang.top from the address you paid with and include your Paddle transaction ID.
+4 · Subscription, renewal and expiry
+The direct-download licence is billed annually at US$9.99 per year and renews annually until cancelled. The final total including any tax is shown before you pay.
+You can stop the next renewal at any time.
+If a subscription lapses, the app keeps opening and your existing vault stays readable and exportable. We never delete your data.
+5 · Refunds
+Direct-download licences are covered by the refund policy : ask within 14 days of a charge for a full refund, and the licence that went with it is cancelled.
+6 · Prohibited use
+Circumventing or breaking the licence check;
+Reverse engineering or redistributing modified builds, except where mandatorily permitted by law;
+Using the software for unlawful purposes.
+7 · Disclaimer
+The software is provided "as is". To the maximum extent permitted by law, the operator is not liable for indirect damages, lost profits, or data loss. The app helps you manage secrets; it does not replace your professional judgement.
+8 · Changes
+Material changes to price or licence scope apply only to orders placed after the change.
+9 · Contact
+Support and licensing: support@cygnusyang.top
+Related: refund policy · privacy policy · subscribe
+
+---
+
+## https://bitcoffer.cygnusyang.top/terms-zh
+
+English
+Bitcoffer 销售条款
+最后更新：2026-12-24 · 适用于通过 Paddle 购买的直装版授权
+一句话 ：直装版由 Paddle 作为记录商户按 US$9.99／年销售，序列号与你提供的机器指纹绑定。
+1 · 销售方是谁
+本软件由 深圳市龙岗区吉华街道日日新信息技术工作室 开发与运营。
+直装版 ：在 bitcoffer.cygnusyang.top/checkout 购买的授权由 Paddle.com Market Ltd （Paddle）作为记录商户（Merchant of Record）销售。Paddle 是你订单的记录卖方，负责处理支付、开票、增值税／销售税以及退款。出现在你信用卡账单上的是 Paddle，而不是运营者。
+Mac App Store 版 ：通过 Mac App Store 进行的购买与订阅由 Apple 按 Apple 的条款销售并收费，请在 reportaproblem.apple.com 处理相关事宜。
+2 · 许可范围
+一次购买授予 个人、非独占、不可转让 的年度许可。
+一张订单覆盖 两台 Mac ；每个序列号都与结账时或 领取页 上提供的机器指纹绑定。
+许可有效期内包含更新。
+许可不得转售、再分发或出租；公开发布的序列号将被撤销。
+3 · 序列号交付与激活
+付款后，绑定设备的序列号会寄到你付款时填写的邮箱，通常在 Paddle 确认交易后一分钟内送达。
+打开 Bitcoffer → 设置 → 许可，粘贴序列号并点击「激活」。
+第二台 Mac 或重装系统后，用付款邮箱和新的机器指纹到 领取页 获取该机的序列号；没收到邮件也可以在那里重发。
+仍未收到？先检查垃圾邮件，再用付款邮箱写信到 support@cygnusyang.top ，附上 Paddle 交易编号。
+4 · 订阅、续费与到期
+直装版按年计费， US$9.99／年 ，按年自动续费直到你取消。含税总价会在付款前显示。
+你可以随时停止下一期续费。
+若订阅中断，应用仍可继续打开，你已有的密码库仍可读取和导出。我们从不删除你的数据。
+5 · 退款
+直装版授权适用 退款政策 ：扣款后 14 天内提出可全额退款，对应授权同时作废。
+6 · 禁止的使用
+规避或破解许可校验；
+逆向工程或再分发修改后的版本，法律强制允许的情形除外；
+将本软件用于非法目的。
+7 · 免责声明
+本软件按「现状」（"as is"）提供。在法律允许的最大范围内，运营者不对间接损害、利润损失或数据丢失承担责任。本应用帮助你管理密钥，不替代你的专业判断。
+8 · 变更
+对价格或许可范围的重大变更，仅适用于变更之后下达的订单。
+9 · 联系方式
+支持与许可： support@cygnusyang.top
+相关： 退款政策 · 隐私政策 · 订阅
+
+---
