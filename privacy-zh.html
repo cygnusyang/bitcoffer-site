@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Bitcoffer 隐私政策：密码与密钥只存在本机，无云同步、无账号、无遥测。">
+<meta name="description" content="Bitcoffer 隐私政策：密码与密钥只存在本机，无云同步、无账号、无遥测。网络访问只有两条路径，都由你亲手触发。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitcoffer — 隐私政策</title>
 <link rel="canonical" href="https://bitcoffer.cygnusyang.top/privacy-zh">
@@ -15,6 +15,7 @@
          font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif; }
   h1 { font-size: 28px; margin-bottom: 4px; }
   h2 { font-size: 20px; margin-top: 40px; }
+  h3 { font-size: 17px; margin-top: 28px; }
   .meta { color: #888; font-size: 14px; }
   code { font-size: 14px; background: rgba(127,127,127,.15); padding: 1px 4px; border-radius: 3px; }
   pre { background: rgba(127,127,127,.12); padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
@@ -32,9 +33,9 @@
 <body>
 <p class="lang"><a href="privacy" lang="en">English</a></p>
 <h1>Bitcoffer 隐私政策</h1>
-<p class="meta">最后更新：2026-10-25 · 完整条款与适用范围以仓库中的 PRIVACY.md 为准</p>
+<p class="meta">最后更新：2026-12-27 · 适用于 Bitcoffer v2.27.6 及之后版本 · 完整条款与适用范围以仓库中的 PRIVACY.md 为准</p>
 
-<p><strong>一句话</strong>：Bitcoffer 不收集任何数据。没有账号、没有遥测、没有云同步、没有第三方 SDK。你的密码库只存在于你的 Mac 上，用你的主密码加密。<strong>唯一</strong>的网络访问，是你在点「检查更新」时向 GitHub 的四个固定域名发一个 HTTP 请求。</p>
+<p><strong>一句话</strong>：Bitcoffer 不收集任何数据。没有账号、没有遥测、没有云同步、没有第三方 SDK。你的密码库只存在于你的 Mac 上，用你的主密码加密。网络访问只有<strong>两条</strong>路径，且都由你亲手触发：点「检查更新」时向 GitHub 的四个固定域名发一个请求（站外版）；在「帮助 → 发送反馈…」里按下「提交」时，把你填写的文字与版本/系统摘要发到我们的反馈服务——<strong>正文随后会以公开 issue 的形式发布在 <code>github.com/cygnusyang/bitcoffer-releases</code>：任何人都能读到，且发布后无法删除。</strong>截图与日志默认不带，也绝不进入那条公开 issue。除这两条之外，任何东西都不会触网——不发心跳、不预取、不自动上报。第 8 节教你如何用系统工具亲自验证以上每一条。</p>
 
 <h2>1 · 我们不做什么</h2>
 <table>
@@ -56,7 +57,9 @@
 </table>
 <p>除非<strong>你</strong>主动导出或复制，否则这些内容不会离开这台机器。</p>
 
-<h2>3 · 唯一的网络访问：检查更新</h2>
+<h2>3 · 网络访问：两条路径，都由你亲手触发</h2>
+
+<h3>3.0 · 检查更新（仅站外版）</h3>
 <p>Bitcoffer <strong>只在你明确要求检查更新时</strong>才发起网络请求。没有后台轮询。</p>
 <table>
   <tr><th>项目</th><th>内容</th></tr>
@@ -66,6 +69,31 @@
   <tr><td>下载</td><td><code>Bitcoffer-vX.Y.Z.zip</code>，来自同一白名单；SHA-256 与签名清单比对</td></tr>
 </table>
 <p>检查更新失败时，App 照常离线可用，只会把错误报给你。</p>
+
+<h3>3.1 · Mac App Store 订阅</h3>
+<p>如果你通过 Mac App Store 购买了自动续期订阅，交易由 Apple 处理。App 只向系统的 StoreKit 框架询问当前权益；与 Apple 的网络交换发生在 macOS 的 <code>storekitd</code> 守护进程内部，由系统代办，回到 App 的只有交易元数据（产品 ID、到期、退款状态）。</p>
+<ul>
+  <li>这件事上 App <strong>不发起任何对外连接</strong>。App Store 版确实声明了 <code>com.apple.security.network.client</code>，但唯一用途是 3.2 节的反馈通道——订阅流程从不碰它。</li>
+  <li>不涉及任何密码库内容、条目名称或使用数据——权益状态就是一个产品 ID 加几个日期。</li>
+  <li>你从不订阅，这里就什么都不跑。</li>
+</ul>
+
+<h3>3.2 · 反馈（两个渠道的构建都包含，每次提交都要你主动点）</h3>
+<p>菜单路径：<strong>帮助 → 发送反馈…</strong>。不按下「提交」，什么都不会发送。</p>
+<table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>端点</td><td><code>POST …/feedback/challenge</code> → <code>POST …/feedback</code>；附件走 <code>POST …/feedback/asset</code>（截图与日志诊断包）</td></tr>
+  <tr><td>随每条反馈发送</td><td>你填写的标题与正文、可选的联系字段，以及一段简短环境摘要：App 版本、构建号、macOS 版本、构建渠道、机器型号、界面语言。<strong>不含密码库数据、不含条目名称、不含文件路径、不含序列号。</strong></td></tr>
+  <tr><td>公开发布</td><td>提交入库后，标题、正文与环境摘要会被代建成 <code>github.com/cygnusyang/bitcoffer-releases</code> 仓库的一条<strong>公开 issue</strong>。任何人都能读到；发布后无法删除。你必须勾选「我知道这条反馈会公开发布在 GitHub Issues 上」，提交按钮才会亮起。你的联系字段<strong>不</strong>进入这条 issue。</td></tr>
+  <tr><td>截图（默认不带）</td><td>只传你亲手粘贴、拖入或挑选的图片——最多 3 张、单张 ≤ 2 MB，PNG/JPEG/GIF/WebP，类型按文件字节判定。面板会提醒截图中可能出现密码库内容。截图<strong>绝不</strong>附带或链接到公开 issue。</td></tr>
+  <tr><td>日志诊断包（默认关闭）</td><td>Bitcoffer 自身日志最近 30 分钟，逐行脱敏（路径、邮箱、IP、局域网主机名、长 hex/base64、凭据、<code>*.cfvault</code>）后打包为 zip（含清单）。单文件 ≤ 128 KB、整包 ≤ 512 KB。诊断包<strong>绝不</strong>粘贴进公开 issue。</td></tr>
+  <tr><td>脱敏</td><td>任何内容离开 App 之前，客户端先剥离 <code>/Users/…</code> 路径、邮箱地址、长 hex 串（≥32）、长 base64 块（≥40）与 <code>*.cfvault</code> 文件名；日志在此之上再加 IP、局域网主机名与凭据（<code>token=</code>、<code>Bearer …</code>）规则。</td></tr>
+  <tr><td>防滥用</td><td>每个请求先在本地解一道 hashcash 式工作量证明；服务端按加盐哈希后的 IP 限流。IP 明文从不存储——只留哈希，仅用于配额。</td></tr>
+  <tr><td>你会拿到</td><td>一个回执号；issue 代建成功时还有其编号与「在 GitHub 上查看」按钮。</td></tr>
+  <tr><td>兜底</td><td>「改用邮件发送」会带着同一份文字打开你的邮件客户端——App 本身完全不发生网络调用。</td></tr>
+  <tr><td>留存</td><td>反馈记录由定时任务清理，从不与其他数据关联。附件存在私有 KV 存储里，<strong>90 天</strong>自动过期（孤儿文件 24 小时），只有维护者凭令牌可读。<strong>公开 issue 不在这个留存窗口内</strong>：一旦发布，正文就无法移除——所以面板才要求你先勾选知情确认。</td></tr>
+</table>
+<p>端点不可达时，面板报错，邮件兜底照常可用——App 本身从不依赖这个服务。</p>
 
 <h2>4 · AI 工具 / MCP 集成（需你手动开启）</h2>
 <ul>
@@ -100,9 +128,9 @@
 <ol>
   <li><strong>权限声明</strong> —— 构建出的 App 声明 App Sandbox 与恰好一条网络权限：
     <pre><code>codesign -d --entitlements - /Applications/Bitcoffer.app</code></pre>
-    应当只看到 <code>com.apple.security.app-sandbox</code> 与 <code>com.apple.security.network.client</code>，再无其他 <code>network.*</code> 键。</li>
-  <li><strong>盯着流量</strong> —— 用 Little Snitch / LuLu / <code>nettop</code> 观察，或者干脆断网：除检查更新外，其余功能照常工作。</li>
-  <li><strong>读源码</strong> —— 网络代码只存在于更新模块 <code>macos/Bitcoffer/Updater/</code>，搜索 <code>URLSession</code> 即可枚举全部调用点。</li>
+    应当只看到 <code>com.apple.security.app-sandbox</code> 与 <code>com.apple.security.network.client</code>，再无其他 <code>network.*</code> 键。App Store 版是同样的沙盒、同样<strong>只有这一条</strong> <code>network.client</code>——只为 3.2 节的反馈存在，订阅（3.1）并不需要它。</li>
+  <li><strong>盯着流量</strong> —— 用 Little Snitch / LuLu / <code>nettop</code> 观察，或者干脆断网：除你主动触发的检查更新与反馈提交外，其余功能照常工作。</li>
+  <li><strong>读源码</strong> —— 网络代码只存在于两处：<code>macos/Bitcoffer/Updater/</code>（检查更新）与 <code>macos/Bitcoffer/Support/Feedback/FeedbackKit.swift</code>（反馈）。搜索 <code>URLSession</code> 即可枚举全部调用点；反馈面板的唯一入口是帮助菜单项。</li>
   <li><strong>看日志</strong> —— <code>~/Library/Logs/Bitcoffer-diag.log</code> 是纯文本，直接读。</li>
 </ol>
 

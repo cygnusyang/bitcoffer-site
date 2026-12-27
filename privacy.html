@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Bitcoffer privacy policy: passwords and keys stay on your Mac. No cloud sync, no account, no telemetry, no third-party SDKs.">
+<meta name="description" content="Bitcoffer privacy policy: passwords and keys stay on your Mac. No cloud sync, no account, no telemetry, no third-party SDKs. Two network paths, both triggered by you.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bitcoffer — Privacy Policy</title>
 <link rel="canonical" href="https://bitcoffer.cygnusyang.top/privacy">
@@ -15,6 +15,7 @@
          font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif; }
   h1 { font-size: 28px; margin-bottom: 4px; }
   h2 { font-size: 20px; margin-top: 40px; }
+  h3 { font-size: 17px; margin-top: 28px; }
   .meta { color: #888; font-size: 14px; }
   code { font-size: 14px; background: rgba(127,127,127,.15); padding: 1px 4px; border-radius: 3px; }
   pre { background: rgba(127,127,127,.12); padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
@@ -32,9 +33,9 @@
 <body>
 <p class="lang"><a href="privacy-zh" lang="zh-Hans">中文</a></p>
 <h1>Bitcoffer Privacy Policy</h1>
-<p class="meta">Last updated: 2026-10-25 · The full terms and scope of application are governed by PRIVACY.md in the repository</p>
+<p class="meta">Last updated: 2026-12-27 · applies to Bitcoffer v2.27.6+ · The full terms and scope of application are governed by PRIVACY.md in the repository</p>
 
-<p><strong>In one sentence</strong>: Bitcoffer collects nothing: no account, no telemetry, no analytics, no cloud sync, no third-party SDKs. Your vault exists only on your Mac, encrypted with your master password. The <strong>only</strong> network access happens when <em>you</em> click "Check for Updates", and it goes to four fixed GitHub hosts. §8 explains how to verify every claim below yourself.</p>
+<p><strong>In one sentence</strong>: Bitcoffer collects nothing: no account, no telemetry, no analytics, no cloud sync, no third-party SDKs. Your vault exists only on your Mac, encrypted with your master password. There are exactly <strong>two</strong> network paths, and <strong>you</strong> trigger both by hand: clicking "Check for Updates" (standalone build only) sends one HTTPS request to four fixed GitHub hosts, and pressing "Submit" in <strong>Help → Send Feedback…</strong> posts the text you typed plus a version/OS summary to our feedback endpoint — <strong>that text is then published as a public GitHub issue in <code>cygnusyang/bitcoffer-releases</code>: anyone can read it and it cannot be deleted.</strong> Screenshots and logs are off by default and never enter that public issue. Nothing else ever reaches the network — no heartbeat, no prefetch, no automatic reporting. §8 explains how to verify every claim below yourself.</p>
 
 <h2>1 · What we do not do</h2>
 <table>
@@ -56,7 +57,9 @@
 </table>
 <p>Nothing here leaves the machine unless <strong>you</strong> export or copy it.</p>
 
-<h2>3 · The only network access: update checks</h2>
+<h2>3 · Network access: two paths, both user-triggered</h2>
+
+<h3>3.0 · Update checks (standalone build only)</h3>
 <p>Bitcoffer performs a network request <strong>only when you explicitly ask it to check for updates</strong>. There is no background polling.</p>
 <table>
   <tr><th>Item</th><th>Value</th></tr>
@@ -66,6 +69,31 @@
   <tr><td>Downloads</td><td><code>Bitcoffer-vX.Y.Z.zip</code> from the same allow-list; SHA-256 is checked against the signed manifest</td></tr>
 </table>
 <p>If the update check fails, the app keeps working offline — it simply reports the error.</p>
+
+<h3>3.1 · Mac App Store subscriptions</h3>
+<p>If you bought Bitcoffer Pro as an auto-renewable subscription on the Mac App Store, Apple handles the transaction. The app asks the system StoreKit framework for the current entitlement; the network exchange with Apple happens inside macOS's <code>storekitd</code> daemon, on the system's behalf, and only transaction metadata (product ID, expiry, revocation) is delivered back to the app.</p>
+<ul>
+  <li>The app performs <strong>no outbound connection</strong> for this. The App Store build does carry <code>com.apple.security.network.client</code>, but solely for the feedback path in §3.2 — the subscription flow never touches it.</li>
+  <li>No vault content, item names or usage data are involved — entitlement state is a product ID plus dates.</li>
+  <li>If you never subscribe, nothing here runs.</li>
+</ul>
+
+<h3>3.2 · Feedback (both build channels, opt-in per submission)</h3>
+<p>Menu path: <strong>Help → Send Feedback…</strong>. Nothing is sent until you press <strong>Submit</strong>.</p>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Endpoints</td><td><code>POST …/feedback/challenge</code> → <code>POST …/feedback</code>; attachments: <code>POST …/feedback/asset</code> (screenshots and the logs bundle)</td></tr>
+  <tr><td>Always sent</td><td>The title and description you typed, an optional contact field, and a short environment summary: app version, build number, macOS version, build channel, machine model, interface language. <strong>No vault data, no item names, no file paths, no serial numbers.</strong></td></tr>
+  <tr><td>Publication</td><td>The title, description and environment summary are turned into a <strong>public issue</strong> in <code>github.com/cygnusyang/bitcoffer-releases</code> right after the submission is stored. Anyone can read it; it cannot be deleted. The submit button stays disabled until you tick <em>"I understand this report will be published publicly on GitHub Issues"</em>. Your contact field is <strong>not</strong> included in the issue.</td></tr>
+  <tr><td>Screenshots (opt-in)</td><td>Only the images you paste, drag or pick — at most 3, 2 MB each, PNG/JPEG/GIF/WebP, type decided by file bytes. The panel warns that screenshots may show vault contents. Screenshots are <strong>never</strong> attached to or linked from the public issue.</td></tr>
+  <tr><td>Logs bundle (opt-in, off by default)</td><td>Last 30 minutes of Bitcoffer's own logs, redacted line by line (paths, e-mail, IPs, LAN hostnames, long hex/base64, credentials, <code>*.cfvault</code>), packaged as a zip with a manifest. Capped at 128 KB per file, 512 KB total. <strong>Never</strong> pasted into the public issue.</td></tr>
+  <tr><td>Redaction</td><td>Before anything leaves the app, the client strips <code>/Users/…</code> paths, e-mail addresses, long hex strings (≥32), long base64 blobs (≥40) and <code>*.cfvault</code> filenames; logs get IP, LAN-hostname and credential rules on top.</td></tr>
+  <tr><td>Abuse control</td><td>A hashcash-style proof-of-work is solved locally for every request; the server rate-limits per hashed IP. The IP itself is never stored in clear — only a salted hash, for quota accounting.</td></tr>
+  <tr><td>What you get back</td><td>A receipt ID, plus — when the issue was created — its number and a "View on GitHub" button.</td></tr>
+  <tr><td>Fallback</td><td>"Send by Email Instead" opens your mail client with the same text pre-filled — no network call from the app at all.</td></tr>
+  <tr><td>Retention</td><td>Feedback rows are pruned by a scheduled job and never joined with other data. Attachments live in a private KV store, expire after <strong>90 days</strong> (orphans after 24 hours), and are readable only with the maintainer's token. <strong>The public issue is outside this retention window</strong>: once published its text cannot be removed — which is why the panel asks you to tick the acknowledgement first.</td></tr>
+</table>
+<p>If the endpoint is unreachable, the panel shows an error and the email fallback stays available — the app itself never depends on it.</p>
 
 <h2>4 · AI tools / MCP integration (opt-in)</h2>
 <ul>
@@ -100,9 +128,9 @@
 <ol>
   <li><strong>Entitlements</strong> — the built app declares App Sandbox plus exactly one network entitlement:
     <pre><code>codesign -d --entitlements - /Applications/Bitcoffer.app</code></pre>
-    You should see <code>com.apple.security.app-sandbox</code> and <code>com.apple.security.network.client</code>, and no other <code>network.*</code> key.</li>
-  <li><strong>Watch the traffic</strong> — run the app under Little Snitch / LuLu / <code>nettop</code>, or simply disconnect from the network: everything except the update check keeps working.</li>
-  <li><strong>Read the source</strong> — network code is isolated in the updater: <code>macos/Bitcoffer/Updater/</code>. Grep for <code>URLSession</code> to enumerate every call site.</li>
+    You should see <code>com.apple.security.app-sandbox</code> and <code>com.apple.security.network.client</code>, and no other <code>network.*</code> key. The Mac App Store build has the same sandbox <strong>and the same single</strong> <code>network.client</code> key — needed only for §3.2 feedback, not for subscriptions (§3.1).</li>
+  <li><strong>Watch the traffic</strong> — run the app under Little Snitch / LuLu / <code>nettop</code>, or simply disconnect from the network: everything except the update check and the feedback submission you explicitly trigger keeps working.</li>
+  <li><strong>Read the source</strong> — network code lives in exactly two places: <code>macos/Bitcoffer/Updater/</code> (update check) and <code>macos/Bitcoffer/Support/Feedback/FeedbackKit.swift</code> (feedback). Grep for <code>URLSession</code> to enumerate every call site; the feedback panel's only entry point is the Help menu item.</li>
   <li><strong>Check the logs</strong> — <code>~/Library/Logs/Bitcoffer-diag.log</code> is plain text; read it.</li>
 </ol>
 
