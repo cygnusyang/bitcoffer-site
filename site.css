@@ -117,6 +117,13 @@ section.pricing {
   }
 }
 
+/* MacBase 收录徽章（hero）：亮/暗各用官方对应底色的 SVG */
+.mb-badge{margin:14px 0 0}
+.mb-badge a{display:inline-block}
+.mb-badge img{height:44px;width:auto;display:none}
+:root[data-theme="light"] .mb-badge .b-light,
+:root[data-theme="dark"] .mb-badge .b-dark{display:block}
+
 /* 首页技术钩子：指向 learn/ 长文的内链 */
 .section-head .micro a{color:var(--accent-dark);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .section-head .micro a:hover{color:var(--purple)}
