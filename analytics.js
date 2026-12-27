@@ -14,7 +14,10 @@
  *   <a href="..." data-track="download_click" data-track-page="hero">
  */
 (function () {
-  var ENDPOINT = "https://kaido-license-service.cygnusyang.workers.dev/t";
+  // 走 Pages 网关（kaidoplan-events）而非直连 workers.dev：后者在 CN 网络按 SNI
+  // 被阻断，beacon 会静默丢失。网关按 Origin 白名单放行后转发给同一 Worker。
+  // 2026-12-27 CHK-10 迁移，与 kaidoplan 站 analytics.js 同端点。
+  var ENDPOINT = "https://kaidoplan-events.cygnusyang.top/t";
   var SITE = document.documentElement.getAttribute("data-site") || "kaidoplan";
   var REF_KEY = SITE === "kaidoplan" ? "k_ref" : "k_ref_" + SITE;
   var LANG = (/^zh/i.test(document.documentElement.lang || "") ? "zh" : "en");
