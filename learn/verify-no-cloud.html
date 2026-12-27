@@ -72,7 +72,7 @@
 <thead><tr><th>What you see</th><th>What it means</th></tr></thead>
 <tbody>
 <tr><td>No network library at all</td><td>Strongest outcome, and rare — it means even the update check goes through something unusual</td></tr>
-<tr><td><code>CFNetwork</code> only, no <code>Network.framework</code></td><td>Expected for a macOS app whose only outbound code is an update check through <code>URLSession</code>. CFNetwork is the system framework underneath it; its presence is not evidence of extra behaviour</td></tr>
+<tr><td><code>CFNetwork</code> only, no <code>Network.framework</code></td><td>Expected for a macOS app whose only outbound code is an update check and an opt-in feedback submission, both through <code>URLSession</code>. CFNetwork is the system framework underneath it; its presence is not evidence of extra behaviour</td></tr>
 <tr><td><code>libcurl</code>, <code>libssl</code>, a vendored <code>reqwest</code>-style stack</td><td>Someone linked a general-purpose HTTP client. It is not proof of malice, but it is a much larger surface than an update check needs</td></tr>
 </tbody></table>
 <p>Bitcoffer lands in the second row deliberately, and the distinction is worth stating precisely because it is the kind of detail a vendor usually blurs: <strong>CFNetwork present, Network.framework absent, no third-party network code.</strong> The app's own self-certification page prints these commands and says the same thing.</p>
@@ -114,7 +114,7 @@ lsof -nP -iTCP -iUDP -a -p "$(pgrep -x Bitcoffer)"</code></pre>
 <p>Expected output for Bitcoffer: one <code>network.client</code> entitlement and no <code>network.server</code>; no third-party network library (system <code>CFNetwork</code> is expected); and an empty <code>lsof</code> while the app sits idle. If any line disagrees with that, the claim is wrong — not "probably still fine".</p>
 
 <div class="cta"><strong>Bitcoffer is a local-first password manager for macOS.</strong>
-<p>Credentials stay on your Mac: no cloud sync, no account, no telemetry. The only outbound request is the update check, and the app ships the commands above in its own settings so you do not have to take this page's word for it.</p>
+<p>Credentials stay on your Mac: no cloud sync, no account, no telemetry. The only outbound requests are the update check and the feedback you explicitly submit — and the app ships the commands above in its own settings so you do not have to take this page's word for it.</p>
 <a class="button" href="https://github.com/cygnusyang/bitcoffer-releases/releases/latest" data-track="download_click" data-track-page="content-cta">Download Bitcoffer</a>
 <a class="button secondary" href="../index.html#license">Pricing</a></div>
 
