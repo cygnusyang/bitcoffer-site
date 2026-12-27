@@ -37,7 +37,7 @@ Last updated 2026-12-27. Current public release: v2.28.9 (2026-12-17). No claims
 
 - Home (English): <https://bitcoffer.cygnusyang.top/>
 - Home (简体中文): <https://bitcoffer.cygnusyang.top/zh>
-- Mac App Store listing: <https://apps.apple.com/app/id6829253572>
+- Mac App Store listing: <https://apps.apple.com/cn/app/bitcoffer/id6829253572?mt=12>
 - Listed on MacBase (Mac app directory): <https://macbase.app/apps/bitcoffer>
 - Checkout: <https://bitcoffer.cygnusyang.top/checkout>
 - Refund policy: <https://bitcoffer.cygnusyang.top/refund>
